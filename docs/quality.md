@@ -187,3 +187,10 @@ Health backend ownership and application-composed detail have dedicated pure, ro
 query-count, rollback and actual concurrent ownership-transfer coverage. Health PUT
 retains absolute semantics; normalization runs after the identity lock. Health UI
 relocation and cache coordination are verified in R6. See [implementation and evidence](./domain-health-composition.md).
+
+## Foundry actor download
+
+The character detail integration test checks the JSON attachment against saved character,
+health, proficiency, spell, item and coin data. It checks anonymous and non-owner rejection.
+The magic-link browser journey checks the signed-in download. Import into Foundry v13 with
+dnd5e 5.2.1 remains a manual check. Use a disposable actor because Import Data overwrites it.
