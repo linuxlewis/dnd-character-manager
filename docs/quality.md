@@ -193,3 +193,11 @@ relocation and cache coordination are verified in R6. See [implementation and ev
 The [expanded seed](./catalogue-seeding.md#additional-spell-books) has package count and
 name precedence tests. Route integration covers slot limits, search, save and saved details
 for Aura of Vitality, Spirit Shroud and Find Greater Steed using disposable fixtures.
+
+### Private party roster
+
+The inventory integration suite checks atomic owner creation, signed-in membership,
+outsider denial, invitation expiry and revocation, duplicate rollback, concurrent
+redemption and member removal. The Playwright party journey signs in two accounts
+in separate browser contexts and reopens both rosters after refresh. Character
+sharing and transfers remain outside this slice.

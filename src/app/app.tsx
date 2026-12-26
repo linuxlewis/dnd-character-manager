@@ -13,22 +13,16 @@ import {
 	Container,
 	Divider,
 	Group,
-	Menu,
 	Modal,
 	Paper,
 	Stack,
 	Text,
 	Title,
 } from "@mantine/core";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { CharacterWorkspace } from "../application/character-detail/ui/index.js";
 import { parseCharacterRoute } from "../domains/characters/ui/index.js";
-import {
-	apiMutations,
-	apiQueries,
-	type CurrentUserResponse,
-} from "../generated/api-client.generated.js";
+import type { CurrentUserResponse } from "../generated/api-client.generated.js";
 import { useBrowserPathname } from "../providers/navigation/index.js";
 import { parseAppRoute } from "./app-route.js";
 import { ApplicationMenu } from "./application-menu.js";
@@ -160,7 +154,7 @@ function SiteHeader({
 						...
 					</Avatar>
 				) : currentUser && !currentUser.isAnonymous ? (
-					<AccountMenu currentUser={currentUser} />
+					<ApplicationMenu showAvatar currentUser={currentUser} />
 				) : currentUser ? (
 					<Button onClick={() => setLoginOpen(true)} size="sm" variant="light">
 						Sign in
@@ -174,41 +168,5 @@ function SiteHeader({
 				<MagicLinkLoginForm onSignedIn={() => setLoginOpen(false)} />
 			</Modal>
 		</Stack>
-	);
-}
-
-function AccountMenu({ currentUser }: { currentUser: CurrentUserResponse["user"] }) {
-	const queryClient = useQueryClient();
-	const signOutMutation = useMutation({
-		...apiMutations.signOutCurrentUser(),
-		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: ["api"] });
-			await queryClient.ensureQueryData(apiQueries.getCurrentUser());
-		},
-	});
-	const avatarLabel = currentUser.name || "Account";
-	const initial = avatarLabel.trim().charAt(0).toUpperCase() || "A";
-
-	return (
-		<Menu closeOnItemClick shadow="md" width={220}>
-			<Menu.Target>
-				<Button aria-label="Open account menu" color="gray" p={0} size="md" variant="subtle">
-					<Avatar color="bloodstone" radius="xl" size="md" variant="light">
-						{initial}
-					</Avatar>
-				</Button>
-			</Menu.Target>
-			<Menu.Dropdown>
-				<Menu.Label>{currentUser.name}</Menu.Label>
-				<Menu.Divider />
-				<Menu.Item
-					color="red"
-					disabled={signOutMutation.isPending}
-					onClick={() => signOutMutation.mutate()}
-				>
-					Sign out
-				</Menu.Item>
-			</Menu.Dropdown>
-		</Menu>
 	);
 }

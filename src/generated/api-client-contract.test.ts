@@ -29,6 +29,7 @@ describe("generated API client", () => {
 			"src/generated/api-client-characters.generated.ts",
 			"src/generated/api-client-inventory.generated.ts",
 			"src/generated/api-client-items.generated.ts",
+			"src/generated/api-client-parties.generated.ts",
 			"src/generated/api-client-spells.generated.ts",
 			"src/generated/api-client-errors.generated.ts",
 			"src/generated/api-client-core.generated.ts",

@@ -14,6 +14,7 @@ import {
 	registerCharacterHistoryRoutes,
 	registerCharacterItemRoutes,
 	registerCharacterTreasuryRoutes,
+	registerPartyRoutes,
 } from "./domains/inventory/runtime/index.js";
 import { registerSpellcastingRoutes } from "./domains/spellcasting/runtime/index.js";
 import { registerStaticAssetFallback } from "./static-assets.js";
@@ -71,6 +72,7 @@ export async function buildServer(options: BuildServerOptions = {}) {
 	await registerCharacterTreasuryRoutes(app);
 	await registerCharacterItemRoutes(app);
 	await registerCharacterHistoryRoutes(app);
+	registerPartyRoutes(app);
 	await registerCatalogueRoutes(app);
 
 	if (options.staticRoot) {
