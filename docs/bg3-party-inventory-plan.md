@@ -2,6 +2,14 @@
 
 Proposal for Sam’s BG3 direction, based on main at `6a634fb`. This document authorizes no cutover or character changes.
 
+## Start with the party roster
+
+Build milestone 1 against existing personal inventories and two test accounts. Each player needs only one character. All four party milestones can ship without the legacy importer, a source snapshot or any changes to Sam’s saved character. The import is a separate follow-up with no dependencies in either direction.
+
+**First PR.** Create a private party and owner membership atomically. Let the owner issue an invitation and a second signed-in user redeem it. Both users can reopen the roster after refresh. Test duplicate joins, expired or reused invitations, revocation, outsider denial and rollback. This slice needs no changes to personal scopes or treasury tables.
+
+**Next PR.** Add opt-in character links and the read-only bag view. Verify that each player can activate only their own character and that unlinking immediately removes visibility. Defer the party-owned scope migration until the chest milestone.
+
 ## What a player can do
 
 Open **Party → Inventory** and see each active character’s bag, equipped markers and carried PP, GP, SP and CP alongside a separate **Camp chest**. Search across bags and camp while keeping the holder visible on every result. Use columns on wide screens and stacked, collapsible groups on phones. A character’s existing Inventory section still works solo and gains the same send actions when active.
@@ -41,11 +49,28 @@ Unlinking, removal or character ownership change ends sharing immediately. Reche
 ## Persistence and atomic moves
 
 - Inventory owns parties, unique party/user memberships with roles, invites and active links to characters and their consenting members. Use the [character access boundary](./domain-inventory-ownership.md) for ownership checks. Compose the roster and inventory summaries in the application layer using narrow public services.
-- The [owner types](../src/domains/inventory/types/ids.ts) already allow either owner. [SQL](../migrations/0011_inventory_scopes_and_treasuries.sql) still requires a character. Make that FK nullable, add a unique party FK and enforce exactly one non-null owner. Update the mapper and Drizzle relations. Preserve existing scope IDs, items, balances and activity. Create one chest scope with the party. Restrict treasury rows to character scopes at the database boundary as well as in services, for example with a character-only composite FK.
+- The [owner types](../src/domains/inventory/types/ids.ts) already allow either owner. [SQL](../migrations/0011_inventory_scopes_and_treasuries.sql) still requires a character. Make that FK nullable, add a unique party FK and enforce exactly one non-null owner. Update the mapper and Drizzle relations. Preserve existing scope IDs, items, balances and activity. At milestone 3, backfill one empty chest scope for each existing party and create it atomically with each new party. Restrict treasury rows to character scopes at the database boundary as well as in services, for example with a character-only composite FK.
 - Accept a typed move with party, endpoints, item and quantity or denomination counts, expected state and a client operation ID. Resolve scopes server-side. Reject identical endpoints, inaccessible or inactive bags, invalid counts, overflow, insufficient funds and equipped items. Validate Zod contracts and regenerate OpenAPI and query clients.
 - In one Postgres transaction serialize membership changes on the party row, lock participating character rows in ID order, then scopes and affected item or treasury rows in stable order. Coordinate with personal writers and roster changes using the same lock order. Recheck access and expected state under lock. A missing personal balance reads as zero. Lock its scope before first credit.
 - Move a whole row by changing its scope. For a split, decrement the original and insert a new snapshot with a new ID. For coins debit and credit the same vector. Write paired, scope-local history snapshots with actor, time, direction, quantity or coin delta and a common transfer ID. Extend history parsers and rendering while retaining old events. History must survive later item moves or deletion. Project only camp events into shared activity.
 - Commit the result receipt with the changes. Uniquely key it by actor and operation ID, check authorization before returning a replay and reject reuse with different inputs. After a lost response retry with the same ID. A failed credit or history insert rolls back both sides.
+
+## Delivery order and acceptance gates
+
+1. **Private roster and read-only bags.** Create a party, invite a second account, activate characters and browse together on phone and desktop. Prove outsider denial by direct API, immediate revocation and unchanged solo journeys.
+2. **Character handoffs.** Ship whole and split sends with paired activity. Race two sends for the last unit, revoke during a move, force a history failure and retry a lost response. Prove conservation and owner-only debits.
+3. **Camp.** Migrate and backfill chest scopes. Deposit, withdraw and inspect activity across accounts. Race withdrawals, reject equipment and treasury writes, and verify camp survives unlinking.
+4. **Coin gifts.** Prove exact denomination conservation, stale preview rejection, overflow handling and concurrent personal spending. Retest existing personal conversion and spending.
+
+Use co-located unit tests for policy and import mapping, Postgres integration tests for locks and rollback, and two-account Playwright journeys for visible behavior. Follow the [testing procedure](./testing.md) at each implementation milestone.
+
+## Proposed defaults for implementation
+
+These are recommendations Sam can revise as each milestone comes up. No open decision below needs to delay the first PR.
+
+- **Roster.** Start with owner invitations, one active party per character and explicit opt-in to share item summaries and exact balances.
+- **Handoffs.** Only owners send from their bags. Receive gifts automatically. Defer delegated control and acceptance prompts.
+- **Camp.** Allow members to withdraw into their own active characters and record each withdrawal.
 
 ## Standalone import into one character
 
@@ -69,20 +94,9 @@ Exclude the duplicate. Do not combine snapshots or recreate missing items from h
 3. **Keep history private.** Preserve the source entries in a read-only archive for the character owner, including original timestamps, actions, details and references to deleted items. Label them as legacy group activity with unknown actors. Record one new personal import summary. Never replay old transactions or attribute them to the character.
 4. **Apply only after review.** Bind approval to the snapshot digest, character ID and previewed state. In one Postgres transaction claim the source installation and legacy inventory UUID with a unique constraint, lock the character and personal scope, and recheck ownership and state. Reject drift. Verify stack quantities, denomination deltas and archived IDs before committing the receipt and changes together. Roll back on mismatch. An authorized identical retry returns the receipt without writing again. A different snapshot or destination for an already imported source requires review.
 
-## Delivery order and acceptance gates
+**Independent import rehearsal.** Use synthetic SQLite fixtures and one character with existing items and coins and no party. Verify duplicate exclusion, history for deleted items, zero preview writes, rollback, concurrent retries and rejection of stale previews.
 
-1. **Private roster and read-only bags.** Migrate scopes, invite a second account, activate characters and browse together on phone and desktop. Prove outsider denial by direct API, immediate revocation and unchanged solo journeys.
-2. **Character handoffs.** Ship whole and split sends with paired activity. Race two sends for the last unit, revoke during a move, force a history failure and retry a lost response. Prove conservation and owner-only debits.
-3. **Camp.** Deposit, withdraw and inspect activity across accounts. Race withdrawals, reject equipment and treasury writes, and verify camp survives unlinking.
-4. **Coin gifts.** Prove exact denomination conservation, stale preview rejection, overflow handling and concurrent personal spending. Retest existing personal conversion and spending.
+### Decisions for Sam before a live import only
 
-**Independent import rehearsal.** This can run before milestone 1. Use synthetic SQLite fixtures and one character with existing items and coins and no party. Verify duplicate exclusion, history for deleted items, zero preview writes, rollback, concurrent retries and rejection of stale previews.
-
-Use co-located unit tests for policy and import mapping, Postgres integration tests for locks and rollback, and two-account Playwright journeys for visible behavior. Follow the [testing procedure](./testing.md) at each implementation milestone.
-
-## Decisions for Sam
-
-- Should invitations and one active party per character be the initial limits? Should members see exact balances and all item summaries?
-- Is owner-only sending with automatic receipt enough, or should recipients accept gifts or owners delegate control? Can every active member withdraw freely from camp?
 - Which snapshot should be used given the November count discrepancy? Is the sole character shown in the preview Stam?
 - How long should the private legacy archive and backup be kept?
