@@ -67,6 +67,7 @@ export const characterSpellsTable = pgTable(
 		spellName: text("spell_name").notNull(),
 		spellLevel: integer("spell_level").notNull(),
 		spellUrl: text("spell_url").notNull(),
+		spellDescription: text("spell_description"),
 		createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 	},

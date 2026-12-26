@@ -33,11 +33,12 @@ const SpellSlotChangeRowSchema = z.object({
 const CharacterSpellRowSchema = z.object({
 	id: z.string().uuid(),
 	slotLevel: z.number().int(),
-	spellSource: z.enum(["spell", "feature"]).default("spell"),
+	spellSource: z.enum(["spell", "feature", "custom"]).default("spell"),
 	spellIndex: z.string(),
 	spellName: z.string(),
 	spellLevel: z.number().int(),
 	spellUrl: z.string(),
+	spellDescription: z.string().nullable().optional(),
 });
 
 export function toSpellSlotState(row: unknown): CharacterSpellSlot {
@@ -82,6 +83,7 @@ export function toCharacterSpell(row: unknown): CharacterSpell {
 		level: spell.spellLevel,
 		url: spell.spellUrl,
 		source: spell.spellSource,
+		...(spell.spellSource === "custom" ? { description: spell.spellDescription } : {}),
 	});
 }
 

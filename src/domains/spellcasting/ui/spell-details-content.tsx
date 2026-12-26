@@ -1,16 +1,21 @@
 import { Divider, Group, Stack, Text, Title } from "@mantine/core";
-import type { DndSpellDetails } from "../types/index.js";
+import type { CharacterSpellDetails } from "../types/index.js";
 import { formatSpellLevel } from "./spell-slot-format.js";
 
 export function SpellDetailsContent({
 	details,
 }: {
-	details: Pick<DndSpellDetails, "source" | "level" | "metadata" | "desc" | "higherLevel">;
+	details: Pick<CharacterSpellDetails, "source" | "level" | "metadata" | "desc" | "higherLevel">;
 }) {
 	return (
 		<Stack gap="md">
 			<Text c="dimmed" size="sm">
-				{details.source === "feature" ? "Feature" : "Spell"} {formatSpellLevel(details.level)}
+				{details.source === "feature"
+					? "Feature"
+					: details.source === "custom"
+						? "Custom spell"
+						: "Spell"}{" "}
+				{formatSpellLevel(details.level)}
 			</Text>
 
 			{details.metadata.length > 0 && (
@@ -28,11 +33,15 @@ export function SpellDetailsContent({
 				</Stack>
 			)}
 
-			<Divider />
+			{details.desc.length > 0 && <Divider />}
 
 			<Stack gap="sm">
 				{details.desc.map((paragraph) => (
-					<Text key={paragraph} size="sm">
+					<Text
+						key={paragraph}
+						size="sm"
+						style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+					>
 						{paragraph}
 					</Text>
 				))}

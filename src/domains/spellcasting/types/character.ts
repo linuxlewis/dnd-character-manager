@@ -14,7 +14,8 @@ export type SpellIndex = z.infer<typeof SpellIndexSchema>;
 export const SpellNameSchema = z.string().min(1).max(120).regex(/\S/);
 export const SpellLevelSchema = z.number().int().min(0).max(20);
 export type SpellLevel = z.infer<typeof SpellLevelSchema>;
-export const SpellEntrySourceSchema = z.enum(["spell", "feature"]);
+export const CatalogueSpellSourceSchema = z.enum(["spell", "feature"]);
+export const SpellEntrySourceSchema = z.enum(["spell", "feature", "custom"]);
 export type SpellEntrySource = z.infer<typeof SpellEntrySourceSchema>;
 export const SpellApiUrlSchema = z
 	.string()
@@ -88,8 +89,9 @@ export const CharacterSpellSchema = z.object({
 	spellIndex: SpellIndexSchema,
 	name: SpellNameSchema,
 	level: SpellLevelSchema,
-	url: SpellApiUrlSchema,
+	url: z.union([SpellApiUrlSchema, z.literal("")]),
 	source: SpellEntrySourceSchema.default("spell"),
+	description: z.string().max(4_000).nullable().optional(),
 });
 export type CharacterSpell = z.infer<typeof CharacterSpellSchema>;
 
@@ -103,7 +105,7 @@ export const DndSpellSearchResultSchema = z.object({
 	name: SpellNameSchema,
 	level: SpellLevelSchema,
 	url: SpellApiUrlSchema,
-	source: SpellEntrySourceSchema.default("spell"),
+	source: CatalogueSpellSourceSchema.default("spell"),
 });
 export type DndSpellSearchResult = z.infer<typeof DndSpellSearchResultSchema>;
 
@@ -120,7 +122,7 @@ export const DndSpellDetailsSchema = DndSpellSearchResultSchema.extend({
 export type DndSpellDetails = z.infer<typeof DndSpellDetailsSchema>;
 
 export const CharacterSpellDetailsSchema = CharacterSpellSchema.extend({
-	desc: z.array(SpellDetailTextSchema).min(1).max(20),
+	desc: z.array(SpellDetailTextSchema).max(20),
 	higherLevel: z.array(SpellDetailTextSchema).max(10),
 	metadata: z.array(SpellDetailMetadataItemSchema).max(12),
 });
@@ -142,11 +144,20 @@ export const SearchCharacterSpellsResponseSchema = z.object({
 });
 export type SearchCharacterSpellsResponse = z.infer<typeof SearchCharacterSpellsResponseSchema>;
 
-export const SaveCharacterSpellRequestSchema = z.object({
-	slotLevel: SpellListBucketLevelSchema,
-	spellIndex: SpellIndexSchema,
-	source: SpellEntrySourceSchema.default("spell"),
-});
+export const SaveCharacterSpellRequestSchema = z.union([
+	z.object({
+		slotLevel: SpellListBucketLevelSchema,
+		spellIndex: SpellIndexSchema,
+		source: CatalogueSpellSourceSchema.default("spell"),
+	}),
+	z.object({
+		slotLevel: SpellListBucketLevelSchema,
+		source: z.literal("custom"),
+		name: SpellNameSchema,
+		level: z.number().int().min(0).max(9),
+		description: z.string().max(4_000).optional(),
+	}),
+]);
 export type SaveCharacterSpellRequest = z.infer<typeof SaveCharacterSpellRequestSchema>;
 
 function hasUniqueSpellLevels(slots: CharacterSpellSlotConfiguration[]) {
@@ -169,6 +180,6 @@ export interface CharacterSpellSlotContext {
 
 export const SpellSearchDetailsQuerySchema = z.object({
 	spellIndex: SpellIndexSchema,
-	source: SpellEntrySourceSchema,
+	source: CatalogueSpellSourceSchema,
 });
 export type SpellSearchDetailsQuery = z.infer<typeof SpellSearchDetailsQuerySchema>;

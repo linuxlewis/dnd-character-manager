@@ -68,6 +68,16 @@ export function createCharacterSpellService(
 		async getCharacterSpellDetails(userId, characterId, spellId) {
 			const savedSpell = await repository.getCharacterSpell(userId, characterId, spellId);
 			if (!savedSpell) throw new CharacterNotFoundError();
+			if (savedSpell.source === "custom") {
+				return CharacterSpellDetailsResponseSchema.parse({
+					spell: {
+						...savedSpell,
+						desc: savedSpell.description ? [savedSpell.description] : [],
+						higherLevel: [],
+						metadata: [],
+					},
+				});
+			}
 
 			try {
 				const details = await spellsClient.getSpellDetails(
@@ -120,6 +130,19 @@ export function createCharacterSpellService(
 		async saveCharacterSpell(userId, characterId, input) {
 			if (!(await repository.characterExists(userId, characterId))) {
 				throw new CharacterNotFoundError();
+			}
+			if (input.source === "custom") {
+				const response = await repository.saveCharacterSpell(userId, characterId, {
+					slotLevel: input.slotLevel,
+					source: "custom",
+					spellIndex: crypto.randomUUID(),
+					name: input.name.trim(),
+					level: input.level,
+					url: "",
+					description: input.description?.trim(),
+				});
+				if (!response) throw new CharacterNotFoundError();
+				return response;
 			}
 
 			try {
