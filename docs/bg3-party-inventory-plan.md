@@ -19,9 +19,9 @@ Keep M1 and M2 from the [milestones](./party-inventory-milestones.md). Personal 
 | Earlier proposal | Recommended replacement |
 | --- | --- |
 | M3 membership, M6 character linking | Link early so the first useful view shows actual bags. Joining moves nothing. |
-| M4 shared item pool | Keep each personal scope authoritative. Only explicit deposits and assigned imports go to camp. |
+| M4 shared item pool | Keep each personal scope authoritative. Only explicit deposits go to camp. |
 | M5 shared treasury and activity | Keep money personal. Record transfers from day one. No party balance, spending endpoint or automatic pooling. |
-| M7 bulk cutover, M8 merged release | Pilot one named source after the workflows work. Ship independently of moving real data. |
+| M7 bulk cutover, M8 merged release | Import one legacy inventory directly into one character. This can ship before parties. |
 
 ## Access and ownership
 
@@ -36,7 +36,7 @@ Use signed-in accounts and owner-issued, expiring single-use invitations. Separa
 
 Receiving a gift grants no access to the sender’s remaining items. Warn that the recipient or camp members will see the transferred item’s notes and properties before sending. Keep private history and unrelated sheet fields out of party responses. Require withdrawal before editing or deleting camp items. Show who took what. A member with no active bag can browse but cannot withdraw.
 
-Unlinking, removal or character ownership change ends sharing immediately. Recheck current ownership on reads and writes, invalidate roster links on ownership change and clear cached party views on access loss. Bags and money follow the character. Block party deletion with contents or retained archives and require owner succession before the last owner leaves.
+Unlinking, removal or character ownership change ends sharing immediately. Recheck current ownership on reads and writes, invalidate roster links on ownership change and clear cached party views on access loss. Bags and money follow the character. Block party deletion with chest contents and require owner succession before the last owner leaves.
 
 ## Persistence and atomic moves
 
@@ -47,7 +47,9 @@ Unlinking, removal or character ownership change ends sharing immediately. Reche
 - Move a whole row by changing its scope. For a split, decrement the original and insert a new snapshot with a new ID. For coins debit and credit the same vector. Write paired, scope-local history snapshots with actor, time, direction, quantity or coin delta and a common transfer ID. Extend history parsers and rendering while retaining old events. History must survive later item moves or deletion. Project only camp events into shared activity.
 - Commit the result receipt with the changes. Uniquely key it by actor and operation ID, check authorization before returning a replay and reject reuse with different inputs. After a lost response retry with the same ID. A failed credit or history insert rolls back both sides.
 
-## Legacy pilot for hellfire-club
+## Standalone import into one character
+
+`hellfire-club` identifies the source in the old manager. The only destination is Sam’s existing character. The import needs no new party, membership, active roster, camp chest or allocation screen. If Sam joins a party later, the same bag becomes visible on activation and items can move to camp through ordinary play.
 
 The old manager’s SQLModel definitions in `backend/app/models` put all four balances on `inventories`. Both `items` and `history_entries` reference the inventory UUID. They do not establish a carrier for each item or a reliable player actor.
 
@@ -58,17 +60,14 @@ The November 7 investigation reported 18 custom items. A later read-only count o
 | hellfire-club | 15 | 16 | 7 | 8 | 6 | 7 | 127 |
 | hellfire-club-ccba | 2 | 2 | 0 | 17 | 0 | 0 | 3 |
 
-Exclude the duplicate completely. Do not infer missing items from the earlier count or combine snapshots. The November one-off was never built. Stam has no default assignment. No character receives anything without an explicit approved allocation.
+Exclude the duplicate. Do not combine snapshots or recreate missing items from history. The November one-off was never built. Confirm the character in the preview instead of hard-coding Stam from that request.
 
-### Proposed operator workflow
+### One-time import
 
-1. **Freeze and identify.** For a future cutover pause legacy writes, take a consistent private copy of `dnd_inventory.db`, `dnd_inventory.db-wal` and `dnd_inventory.db-shm` together outside git and verify SQLite integrity. Read only the copy. Confirm the exact slug and pin its UUID, source installation and a digest of selected records. Select an existing target party by ID. Never copy passphrase hashes, infer memberships or match characters by name.
-2. **Allocate items.** Default every selected stack to camp. Allow explicit source item UUID to active character UUID allocations with owner consent, including splits whose quantities sum exactly to the original. Append separate unequipped custom rows. Preserve name, type, rarity, description, notes, properties, weight, value and safe thumbnail references. Map missing category to Misc and null properties to an empty object. Report transformations. Validate against [item constraints](../src/domains/inventory/types/item.ts). Flag invalid data and unexpected standard references for review without guessing catalogue matches.
-3. **Allocate coins.** Require one consenting carrier or a per-character split of each denomination. Block apply until all four sums match exactly. Add to existing personal balances without conversion or replacement. Never leave a remainder in camp. Show before, delta and after per recipient.
-4. **Preserve history once.** Archive all selected entries as read-only legacy party activity, including deleted-item references and currency changes. Retain source ID, timestamp, action, entity type, ID, name and validated details with an optional link to imported rows. Label the actor unknown. Keep raw details owner-only pending privacy review. Never replay deltas or backdate personal actions. Write new import receipts in each affected scope with the real operator, batch, time and additions.
-5. **Dry-run by default.** Use read-only connections and the same validation and allocation code as apply. Produce a private manifest with source and destination IDs, snapshot digest, expected target state, allocations, counts, denomination totals, history coverage, warnings and blockers. Flag possible prior manual copies without merging. Require explicit review of the November discrepancy, recipient approvals and a separate apply command bound to the approved manifest digest. Recheck source, membership, consent and destination state before writing. Drift requires a new preview.
-6. **Apply once.** In one transaction lock the pilot and destinations in transfer order. Enforce a unique import claim per source installation and legacy party UUID, independent of target or filename. Record manifest digest and mappings for each source item allocation, history UUID and coin credit per recipient. Commit these with all inventory writes, archive and receipts. Identical retries return the committed report even if items later moved. A changed mapping, target or snapshot after success requires separate reconciliation, never another automatic credit.
-7. **Reconcile before reopening.** Verify per-source quantities, exact denomination deltas, archive IDs and counts, unchanged unrelated records and zero duplicate-party mappings before commit. Roll back on mismatch. Compare a fresh read to the report afterward. Keep the old system read-only and a protected pre-cutover backup until sign-off. If later play has occurred, use reviewed compensating entries instead of restoring over new activity.
+1. **Preview by default.** Pause legacy writes for the final snapshot. Copy `dnd_inventory.db`, `dnd_inventory.db-wal` and `dnd_inventory.db-shm` together outside git, check integrity and read only the copy. Resolve the exact slug to its legacy UUID. Use the signed-in owner’s sole character, showing its name and ID. Stop if there is no unambiguous owned character. Read both sides without writes.
+2. **Show the additions.** Append each stack as a separate unequipped custom item with its quantity, descriptions, notes, properties, rarity, weight, value and safe thumbnail preserved. Validate [item fields](../src/domains/inventory/types/item.ts), report defaults for missing category (Misc) and properties (empty object), and flag invalid rows or possible manual copies. Add PP, GP, SP and CP exactly as held. Show existing, incoming and resulting balances. Never merge by name, replace existing items or convert coins.
+3. **Keep history private.** Preserve the source entries in a read-only archive for the character owner, including original timestamps, actions, details and references to deleted items. Label them as legacy group activity with unknown actors. Record one new personal import summary. Never replay old transactions or attribute them to the character.
+4. **Apply only after review.** Bind approval to the snapshot digest, character ID and previewed state. In one Postgres transaction claim the source installation and legacy inventory UUID with a unique constraint, lock the character and personal scope, and recheck ownership and state. Reject drift. Verify stack quantities, denomination deltas and archived IDs before committing the receipt and changes together. Roll back on mismatch. An authorized identical retry returns the receipt without writing again. A different snapshot or destination for an already imported source requires review.
 
 ## Delivery order and acceptance gates
 
@@ -76,14 +75,14 @@ Exclude the duplicate completely. Do not infer missing items from the earlier co
 2. **Character handoffs.** Ship whole and split sends with paired activity. Race two sends for the last unit, revoke during a move, force a history failure and retry a lost response. Prove conservation and owner-only debits.
 3. **Camp.** Deposit, withdraw and inspect activity across accounts. Race withdrawals, reject equipment and treasury writes, and verify camp survives unlinking.
 4. **Coin gifts.** Prove exact denomination conservation, stale preview rejection, overflow handling and concurrent personal spending. Retest existing personal conversion and spending.
-5. **Importer rehearsal.** Use synthetic SQLite fixtures with a duplicate slug variant, deleted entities and prepopulated targets. Prove zero dry-run writes, blocked incomplete splits, rollback, concurrent retries and changed-manifest rejection. Rehearse the combined journey before separately approving any live pilot.
 
-Use co-located unit tests for policy and allocation, Postgres integration tests for locks and rollback, and two-account Playwright journeys for visible behavior. Follow the [testing procedure](./testing.md) at each implementation milestone.
+**Independent import rehearsal.** This can run before milestone 1. Use synthetic SQLite fixtures and one character with existing items and coins and no party. Verify duplicate exclusion, history for deleted items, zero preview writes, rollback, concurrent retries and rejection of stale previews.
+
+Use co-located unit tests for policy and import mapping, Postgres integration tests for locks and rollback, and two-account Playwright journeys for visible behavior. Follow the [testing procedure](./testing.md) at each implementation milestone.
 
 ## Decisions for Sam
 
 - Should invitations and one active party per character be the initial limits? Should members see exact balances and all item summaries?
 - Is owner-only sending with automatic receipt enough, or should recipients accept gifts or owners delegate control? Can every active member withdraw freely from camp?
-- Which snapshot and destination party are authoritative given the changed count? Keep `hellfire-club-ccba` excluded permanently or review it separately?
-- Send all items to camp first or assign particular stacks now? Who carries the coins, and in what exact splits? Include Stam only if explicitly selected.
-- Should legacy activity summaries be visible to all members or just the party owner? What retention period applies to the archive and backup?
+- Which snapshot should be used given the November count discrepancy? Is the sole character shown in the preview Stam?
+- How long should the private legacy archive and backup be kept?
