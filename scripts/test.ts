@@ -87,7 +87,9 @@ try {
 		const emailOutboxFile = getStackPaths().emailOutboxPath;
 
 		if (suites.integration) {
-			const integrationTests = collectIntegrationTests(join(process.cwd(), "src"));
+			const integrationTests = ["src", "scripts"].flatMap((dir) =>
+				collectIntegrationTests(join(process.cwd(), dir)),
+			);
 			if (integrationTests.length === 0) {
 				console.log("No integration test files found.");
 			} else {
