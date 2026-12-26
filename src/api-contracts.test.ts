@@ -42,6 +42,8 @@ describe("apiRouteContracts", () => {
 			"equipCharacterItem",
 			"unequipCharacterItem",
 			"listCharacterHistory",
+			"listParties",
+			"changeParty",
 			"searchCatalogueItems",
 			"getCatalogueItemDetails",
 			"getCatalogueStatus",

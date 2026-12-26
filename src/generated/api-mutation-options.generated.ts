@@ -9,6 +9,7 @@ import type {
 	CreateCharacterItemRequest,
 	CreateCharacterRequest,
 	MagicLinkRequest,
+	PartyCommand,
 	RestoreCharacterSpellSlotRequest,
 	SaveCharacterSpellRequest,
 	SearchCharacterSpellsRequest,
@@ -235,6 +236,12 @@ export function createApiMutationOptions(client: ApiClient = apiClient) {
 				mutationKey: ["api", "unequipCharacterItem"] as const,
 				mutationFn: (params: { characterId: string; itemId: string }) =>
 					client.unequipCharacterItem(params, options),
+			}),
+
+		changeParty: (options: ApiRequestOptions = {}) =>
+			mutationOptions({
+				mutationKey: ["api", "changeParty"] as const,
+				mutationFn: (body: PartyCommand) => client.changeParty(body, options),
 			}),
 	};
 }

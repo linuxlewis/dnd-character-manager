@@ -28,6 +28,7 @@ export const apiQueryKeys = {
 		["api", "getCharacterItemDetails", params] as const,
 	listCharacterHistory: (params: { characterId: string }, query: ListCharacterHistoryRequest) =>
 		["api", "listCharacterHistory", params, query] as const,
+	listParties: () => ["api", "listParties"] as const,
 	searchCatalogueItems: (query: CatalogueItemSearchQuery) =>
 		["api", "searchCatalogueItems", query] as const,
 	getCatalogueItemDetails: (params: { catalogueItemId: string }) =>

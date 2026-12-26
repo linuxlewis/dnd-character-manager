@@ -102,6 +102,12 @@ export function createApiQueryOptions(client: ApiClient = apiClient) {
 				queryFn: () => client.listCharacterHistory(params, query, options),
 			}),
 
+		listParties: (options: ApiRequestOptions = {}) =>
+			queryOptions({
+				queryKey: apiQueryKeys.listParties(),
+				queryFn: () => client.listParties(options),
+			}),
+
 		searchCatalogueItems: (query: CatalogueItemSearchQuery, options: ApiRequestOptions = {}) =>
 			queryOptions({
 				queryKey: apiQueryKeys.searchCatalogueItems(query),

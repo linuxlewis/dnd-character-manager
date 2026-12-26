@@ -6,6 +6,7 @@ import {
 	characterHistoryRouteContracts,
 	characterItemRouteContracts,
 	inventoryTreasuryRouteContracts,
+	partyRouteContracts,
 } from "./domains/inventory/runtime/index.js";
 import { spellcastingRouteContracts } from "./domains/spellcasting/runtime/index.js";
 import { authRouteContracts } from "./providers/auth/index.js";
@@ -19,5 +20,6 @@ export const apiRouteContracts = [
 	...inventoryTreasuryRouteContracts,
 	...characterItemRouteContracts,
 	...characterHistoryRouteContracts,
+	...partyRouteContracts,
 	...catalogueItemRouteContracts,
 ] as const;
