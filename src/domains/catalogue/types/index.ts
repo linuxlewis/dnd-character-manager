@@ -72,6 +72,7 @@ export type {
 	SourceRevision,
 } from "./provenance.js";
 export {
+	CatalogueDndDataSpellSeedProvenanceSchema,
 	CatalogueFoundryEquipmentSeedProvenanceSchema,
 	CatalogueFoundrySeedProvenanceSchema,
 	CatalogueFoundrySpellSeedProvenanceSchema,
@@ -80,6 +81,7 @@ export {
 	CatalogueSeedProvenanceFieldsSchema,
 	CatalogueSeedProvenanceSchema,
 	CatalogueSourceSchema,
+	CatalogueSpellSourceSchema,
 	ImmutableSourceRevisionSchema,
 	RulesVersionSchema,
 	SourceRevisionSchema,

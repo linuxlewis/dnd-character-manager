@@ -8,13 +8,13 @@ import {
 	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
-import type { CatalogueSource, RulesVersion } from "../types/provenance.js";
+import type { CatalogueSpellStoredProvenance, RulesVersion } from "../types/index.js";
 
 export const catalogueSpellsTable = pgTable(
 	"catalogue_spells",
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
-		source: text("source").$type<CatalogueSource>().notNull(),
+		source: text("source").$type<CatalogueSpellStoredProvenance["source"]>().notNull(),
 		sourceKey: text("source_key").notNull(),
 		sourcePath: text("source_path").notNull(),
 		rulesVersion: text("rules_version").$type<RulesVersion>().notNull(),

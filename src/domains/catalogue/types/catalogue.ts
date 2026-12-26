@@ -1,7 +1,8 @@
 import { z } from "zod";
 import {
+	CatalogueDndDataSpellSeedProvenanceSchema,
 	CatalogueFoundrySpellSeedProvenanceSchema,
-	CatalogueSourceSchema,
+	CatalogueSpellSourceSchema,
 	RulesVersionSchema,
 } from "./provenance.js";
 
@@ -34,13 +35,14 @@ const CatalogueSpellFieldsSchema = z.object({
 	higherLevel: z.array(CatalogueSpellDetailTextSchema).max(10),
 	metadata: z.array(CatalogueSpellMetadataItemSchema).max(20),
 });
-export const CatalogueSpellSeedSchema = CatalogueFoundrySpellSeedProvenanceSchema.and(
-	CatalogueSpellFieldsSchema,
-);
+export const CatalogueSpellSeedSchema = z.union([
+	CatalogueFoundrySpellSeedProvenanceSchema.and(CatalogueSpellFieldsSchema),
+	CatalogueDndDataSpellSeedProvenanceSchema.and(CatalogueSpellFieldsSchema),
+]);
 export type CatalogueSpellSeed = z.infer<typeof CatalogueSpellSeedSchema>;
 
 export const CatalogueSpellStoredProvenanceSchema = z.object({
-	source: CatalogueSourceSchema,
+	source: CatalogueSpellSourceSchema,
 	sourceKey: z.string().min(1).max(240),
 	sourcePath: z.string().min(1).max(500),
 	rulesVersion: RulesVersionSchema,
@@ -52,7 +54,7 @@ export type CatalogueSpellStoredProvenance = z.infer<typeof CatalogueSpellStored
 
 export const CatalogueSpellProvenanceSchema = CatalogueSpellStoredProvenanceSchema.extend({
 	capability: z.literal("spells"),
-	pack: z.literal("spells24"),
+	pack: z.enum(["spells24", "dnd-data-spells"]),
 });
 export type CatalogueSpellProvenance = z.infer<typeof CatalogueSpellProvenanceSchema>;
 

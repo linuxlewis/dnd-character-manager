@@ -187,3 +187,9 @@ Health backend ownership and application-composed detail have dedicated pure, ro
 query-count, rollback and actual concurrent ownership-transfer coverage. Health PUT
 retains absolute semantics; normalization runs after the identity lock. Health UI
 relocation and cache coordination are verified in R6. See [implementation and evidence](./domain-health-composition.md).
+
+## Additional spell books
+
+The [expanded seed](./catalogue-seeding.md#additional-spell-books) has package count and
+name precedence tests. Route integration covers slot limits, search, save and saved details
+for Aura of Vitality, Spirit Shroud and Find Greater Steed using disposable fixtures.

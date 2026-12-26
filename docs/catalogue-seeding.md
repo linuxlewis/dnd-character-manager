@@ -24,6 +24,28 @@ item rows preserve per-record rules versions. The current pin contains `623` `20
 `4` legitimate `2014` records; audit, replacement, and readiness scope use the source revision,
 capability, and pack identity for the complete `627`-record projection.
 
+## Additional spell books
+
+Production startup runs migrations only. After deploying, run the following command from a
+checkout of the deployed revision with dependencies installed and the target DATABASE_URL set.
+The new spells appear only after this seed runs. On a fresh database run `pnpm seed spells` first.
+
+```bash
+pnpm seed expanded-spells
+```
+
+This opt-in target reads `data/spells.json` from the locked npm package `dnd-data@1.0.0`.
+The Foundry targets (including `all`) remain independent. The importer writes only catalogue
+spells under source `dnd-data` with prefixed indexes. Repeating the command updates those rows.
+The log counts rows processed per book on each run, including updates.
+
+Against the pinned 340 SRD spells, the seed adds 68 of 391 from Player's Handbook (2024),
+12 of 21 from Tasha's Cauldron of Everything and 85 of 95 from Xanathar's Guide to Everything.
+The combined catalogue has 505 names. Matching ignores case, punctuation variants and accents.
+Foundry wins, followed by the books in the order above. The 2014 Handbook is excluded.
+The two older supplements retain their 2014 rules designation. Descriptions come from flattened
+package text and may contain transcription errors. The package license is not assigned to book text.
+
 ## Staging
 
 Run migrations first, then seed the capabilities explicitly from the staging app environment:
