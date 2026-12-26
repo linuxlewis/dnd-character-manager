@@ -10,6 +10,7 @@ import {
 	UpdateCharacterNameRequestSchema,
 } from "../../../domains/characters/types/index.js";
 import { createCharacterDetailService } from "../workflows/character-detail.js";
+import { exportFoundryActor } from "../workflows/foundry.js";
 export async function registerCharacterDetailRoutes(
 	app: FastifyInstance,
 	options: {
@@ -19,6 +20,25 @@ export async function registerCharacterDetailRoutes(
 ) {
 	const getCurrentUser = options.getCurrentUser ?? getOrCreateCurrentUser;
 	const characterService = options.characterService ?? createCharacterDetailService();
+	app.get("/api/characters/:characterId/foundry", async (request, reply) => {
+		const params = parseParams(request, reply);
+		if (!params) return;
+		const { user } = await getCurrentUser(request, reply);
+		if (user.isAnonymous)
+			return reply.status(401).send({ error: "Sign in to export a character." });
+		try {
+			const actor = await exportFoundryActor(user.id, params.characterId);
+			const filename = actor.name.replace(/[^a-z0-9_-]+/gi, "-");
+			return reply
+				.header("Cache-Control", "private, no-store")
+				.header("Content-Disposition", `attachment; filename="foundry-${filename}.json"`)
+				.send(actor);
+		} catch (error) {
+			if (error instanceof CharacterNotFoundError)
+				return reply.status(404).send({ error: "Character not found." });
+			throw error;
+		}
+	});
 	app.get("/api/characters/:characterId", async (request, reply) => {
 		const params = parseParams(request, reply);
 		if (!params) return;

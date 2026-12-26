@@ -13,6 +13,7 @@ describe("apiRouteContracts", () => {
 			"updateCharacterLevel",
 			"updateCharacterName",
 			"updateCharacterExperience",
+			"exportFoundryActor",
 			"updateCharacterHealth",
 			"listCharacters",
 			"getCharacterAttributes",

@@ -74,7 +74,8 @@ export function App({ pathname }: AppProps) {
 }
 
 function CharacterApplication({ pathname }: { pathname: string }) {
-	const characterDetail = parseCharacterRoute(pathname).screen === "detail";
+	const route = parseCharacterRoute(pathname);
+	const characterDetail = route.screen === "detail";
 	const { currentUser, error, isLoading } = useCurrentUser();
 
 	return (
@@ -103,7 +104,12 @@ function CharacterApplication({ pathname }: { pathname: string }) {
 				<Stack gap="md">
 					<CharacterWorkspace
 						pathname={pathname}
-						renderApplicationMenu={() => <ApplicationMenu currentUser={currentUser} />}
+						renderApplicationMenu={() => (
+							<ApplicationMenu
+								characterId={route.screen === "detail" ? route.id : undefined}
+								currentUser={currentUser}
+							/>
+						)}
 					/>
 				</Stack>
 			)}

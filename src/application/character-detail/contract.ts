@@ -150,4 +150,26 @@ export const characterDetailRouteContracts = [
 			responseType: "CharacterDetailResponse",
 		},
 	},
+	{
+		method: "get",
+		operationId: "exportFoundryActor",
+		path: "/api/characters/:characterId/foundry",
+		pathParams: CharacterPathParamsSchema,
+		responses: {
+			200: {
+				description: "Foundry actor JSON attachment",
+				schema: z.object({
+					name: z.string(),
+					type: z.literal("character"),
+					system: z.looseObject({}),
+					items: z.array(z.looseObject({})),
+				}),
+			},
+			400: { description: "Invalid character ID", schema: ErrorResponseSchema },
+			401: { description: "Sign in required", schema: ErrorResponseSchema },
+			404: { description: "Character not found", schema: ErrorResponseSchema },
+		},
+		summary: "Download a Foundry dnd5e actor",
+		tags: ["characters"],
+	},
 ] as const satisfies readonly ApiRouteContract[];

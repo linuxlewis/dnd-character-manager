@@ -193,3 +193,10 @@ relocation and cache coordination are verified in R6. See [implementation and ev
 The [expanded seed](./catalogue-seeding.md#additional-spell-books) has package count and
 name precedence tests. Route integration covers slot limits, search, save and saved details
 for Aura of Vitality, Spirit Shroud and Find Greater Steed using disposable fixtures.
+
+## Foundry actor download
+
+The character detail integration test checks the JSON attachment against saved character,
+health, proficiency, spell, item and coin data. It checks anonymous and non-owner rejection.
+The magic-link browser journey checks the signed-in download. Import into Foundry v13 with
+dnd5e 5.2.1 remains a manual check. Use a disposable actor because Import Data overwrites it.

@@ -28,6 +28,11 @@ test("signs in with a magic link and keeps anonymous characters", async ({ page 
 	await expect(page.getByRole("heading", { name: "Linkward Bard" })).toBeVisible();
 
 	await page.getByRole("button", { name: "Open account menu" }).click();
+	const download = page.waitForEvent("download");
+	await page.getByRole("menuitem", { name: "Export Foundry" }).click();
+	expect((await download).suggestedFilename()).toBe("foundry-Linkward-Bard.json");
+
+	await page.getByRole("button", { name: "Open account menu" }).click();
 	await page.getByRole("menuitem", { name: "Sign out" }).click();
 
 	await expect(page.getByText("Character not found")).toBeVisible();

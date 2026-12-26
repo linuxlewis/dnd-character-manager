@@ -13,8 +13,10 @@ import { MagicLinkLoginForm } from "./magic-link-login.js";
 export function ApplicationMenu({
 	currentUser,
 	triggerRef,
+	characterId,
 }: {
 	currentUser?: CurrentUserResponse["user"] | null;
+	characterId?: string;
 	triggerRef?: Ref<HTMLButtonElement>;
 }) {
 	const localTriggerRef = useRef<HTMLButtonElement>(null);
@@ -46,6 +48,15 @@ export function ApplicationMenu({
 					{currentUser && !currentUser.isAnonymous ? (
 						<>
 							<Menu.Label>{currentUser.name || "Account"}</Menu.Label>
+							{characterId && (
+								<Menu.Item
+									mih={44}
+									component="a"
+									href={`/api/characters/${encodeURIComponent(characterId)}/foundry`}
+								>
+									Export Foundry
+								</Menu.Item>
+							)}
 							<Menu.Item
 								mih={44}
 								disabled={signOutMutation.isPending}

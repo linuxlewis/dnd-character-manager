@@ -16,18 +16,19 @@ it("registers creation once with its existing HTTP and generated client contract
 	]);
 });
 
-it("owns all five combined response contracts exactly once", () => {
+it("owns character contracts exactly once", () => {
 	expect(characterDetailRouteContracts.map((route) => route.operationId)).toEqual([
 		"createCharacter",
 		"getCharacter",
 		"updateCharacterLevel",
 		"updateCharacterName",
 		"updateCharacterExperience",
+		"exportFoundryActor",
 	]);
 	for (const route of characterDetailRouteContracts) {
 		expect(apiRouteContracts.filter((item) => item.operationId === route.operationId)).toEqual([
 			route,
 		]);
-		expect(route.client.responseType).toBe("CharacterDetailResponse");
+		if ("client" in route) expect(route.client.responseType).toBe("CharacterDetailResponse");
 	}
 });
