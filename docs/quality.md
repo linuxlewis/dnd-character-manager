@@ -193,3 +193,9 @@ relocation and cache coordination are verified in R6. See [implementation and ev
 The [expanded seed](./catalogue-seeding.md#additional-spell-books) has package count and
 name precedence tests. Route integration covers slot limits, search, save and saved details
 for Aura of Vitality, Spirit Shroud and Find Greater Steed using disposable fixtures.
+
+## Legacy inventory import
+
+The [one-time importer](./legacy-inventory-import.md) has a synthetic SQLite WAL and
+Postgres integration rehearsal covering duplicate exclusion, existing stacks and
+balances, stale previews, rollback, concurrent retries and private archived history.
