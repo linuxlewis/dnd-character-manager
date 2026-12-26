@@ -54,7 +54,7 @@ export function ApplicationMenu({
 									component="a"
 									href={`/api/characters/${encodeURIComponent(characterId)}/foundry`}
 								>
-									Download Foundry actor
+									Export Foundry
 								</Menu.Item>
 							)}
 							<Menu.Item
