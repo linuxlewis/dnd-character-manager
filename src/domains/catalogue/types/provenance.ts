@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const CatalogueSourceSchema = z.enum(["foundry-dnd5e", "open5e", "dnd5eapi-legacy"]);
+export const CatalogueSpellSourceSchema = CatalogueSourceSchema.or(z.literal("dnd-data"));
 export type CatalogueSource = z.infer<typeof CatalogueSourceSchema>;
 
 export const RulesVersionSchema = z.enum(["2014", "2024"]);
@@ -9,7 +10,7 @@ export type RulesVersion = z.infer<typeof RulesVersionSchema>;
 export const CatalogueCapabilitySchema = z.enum(["spells", "equipment"]);
 export type CatalogueCapability = z.infer<typeof CatalogueCapabilitySchema>;
 
-export const CataloguePackSchema = z.enum(["spells24", "equipment24"]);
+export const CataloguePackSchema = z.enum(["spells24", "dnd-data-spells", "equipment24"]);
 export type CataloguePack = z.infer<typeof CataloguePackSchema>;
 
 export const SourceRevisionSchema = z
@@ -82,6 +83,19 @@ const CatalogueFoundryEquipmentSeedProvenanceFieldsSchema =
 
 export const CatalogueFoundrySpellSeedProvenanceSchema =
 	CatalogueFoundrySpellSeedProvenanceFieldsSchema.superRefine(validateFoundrySeedSourceUrl);
+
+export const CatalogueDndDataSpellSeedProvenanceSchema = z.object({
+	source: z.literal("dnd-data"),
+	sourceKey: z.string().min(1).max(240),
+	sourcePath: z.literal("data/spells.json"),
+	rulesVersion: RulesVersionSchema,
+	license: z.literal(""),
+	sourcePayload: z.unknown(),
+	sourceRevision: z.literal("1.0.0"),
+	sourceUrl: z.literal("https://registry.npmjs.org/dnd-data/-/dnd-data-1.0.0.tgz"),
+	capability: z.literal("spells"),
+	pack: z.literal("dnd-data-spells"),
+});
 
 export const CatalogueFoundryEquipmentSeedProvenanceSchema =
 	CatalogueFoundryEquipmentSeedProvenanceFieldsSchema.superRefine(validateFoundrySeedSourceUrl);

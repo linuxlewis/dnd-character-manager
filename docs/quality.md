@@ -188,6 +188,12 @@ query-count, rollback and actual concurrent ownership-transfer coverage. Health 
 retains absolute semantics; normalization runs after the identity lock. Health UI
 relocation and cache coordination are verified in R6. See [implementation and evidence](./domain-health-composition.md).
 
+## Additional spell books
+
+The [expanded seed](./catalogue-seeding.md#additional-spell-books) has package count and
+name precedence tests. Route integration covers slot limits, search, save and saved details
+for Aura of Vitality, Spirit Shroud and Find Greater Steed using disposable fixtures.
+
 ## Foundry actor download
 
 The character detail integration test checks the JSON attachment against saved character,

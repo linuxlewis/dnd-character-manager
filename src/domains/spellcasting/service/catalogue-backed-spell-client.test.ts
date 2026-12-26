@@ -183,6 +183,7 @@ describe("createCatalogueBackedSpellClient", () => {
 function fakeCatalogueService() {
 	return {
 		seedFoundrySrd2024Spells: vi.fn(),
+		seedDndDataSpells: vi.fn(),
 		hasSeededSpells: vi.fn(),
 		searchSpells: vi.fn(),
 		getSpellDetails: vi.fn(),

@@ -23,6 +23,7 @@ export {
 	toCatalogueSpellDetails,
 	toCatalogueSpellSearchResult,
 } from "./catalogue-spell-repository.js";
+export { DND_DATA_BOOKS, loadDndDataSpellSeeds } from "./dnd-data-spell-source.js";
 export type { FoundryItemSourceInput } from "./foundry-item-source.js";
 export { parseFoundryItemSource } from "./foundry-item-source.js";
 export type { FoundrySpellSourceInput } from "./foundry-spell-source.js";

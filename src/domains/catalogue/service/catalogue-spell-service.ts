@@ -5,9 +5,12 @@ import {
 	foundryDnd5eTreeUrl,
 } from "../config/index.js";
 import { CATALOGUE_SOURCE_MANIFEST } from "../config/manifest.js";
+import { canonicalSpellName } from "../config/spell-name.js";
 import {
 	type CatalogueSpellRepository,
 	createCatalogueSpellRepository,
+	DND_DATA_BOOKS,
+	loadDndDataSpellSeeds,
 	parseFoundrySpellSource,
 	type SearchCatalogueSpellsInput,
 } from "../repo/index.js";
@@ -38,6 +41,7 @@ export class CatalogueSpellSeedError extends Error {
 
 export interface CatalogueSpellService {
 	seedFoundrySrd2024Spells(): Promise<{ processed: number }>;
+	seedDndDataSpells(): Promise<{ processed: number; addedByBook: Record<string, number> }>;
 	hasSeededSpells(): Promise<boolean>;
 	searchSpells(input: SearchCatalogueSpellsInput): Promise<CatalogueSpellSearchResult[]>;
 	getSpellDetails(spellIndex: string): Promise<CatalogueSpellDetails | null>;
@@ -65,6 +69,27 @@ export function createCatalogueSpellService(
 				throw new CatalogueSpellSeedError(
 					`D&D spell catalogue seed failed: ${errorMessage(error)}`,
 				);
+			}
+		},
+
+		async seedDndDataSpells() {
+			try {
+				const seeds = await loadDndDataSpellSeeds();
+				const seen = new Set((await repository.findSrdSpellNames()).map(canonicalSpellName));
+				const additions: CatalogueSpellSeed[] = [];
+				const addedByBook: Record<string, number> = Object.fromEntries(
+					DND_DATA_BOOKS.map((book) => [book, 0]),
+				);
+				for (const { book, seed } of seeds) {
+					const key = canonicalSpellName(seed.name);
+					if (seen.has(key)) continue;
+					seen.add(key);
+					additions.push(seed);
+					addedByBook[book] += 1;
+				}
+				return { processed: await repository.upsertSpells(additions), addedByBook };
+			} catch (error) {
+				throw new CatalogueSpellSeedError(`dnd-data spell seed failed: ${errorMessage(error)}`);
 			}
 		},
 
