@@ -9,11 +9,12 @@ import { toCharacterSpell } from "./character-mappers.js";
 
 export interface NewCharacterSpell {
 	slotLevel: number;
-	source: "feature" | "spell";
+	source: "feature" | "spell" | "custom";
 	spellIndex: string;
 	name: string;
 	level: number;
 	url: string;
+	description?: string;
 }
 
 export interface CharacterSpellRepository {
@@ -82,6 +83,7 @@ export function createCharacterSpellRepository(
 						spellName: spell.name,
 						spellLevel: spell.level,
 						spellUrl: spell.url,
+						spellDescription: spell.description,
 					})
 					.onConflictDoNothing({
 						target: [
@@ -126,6 +128,7 @@ function characterSpellColumns() {
 		spellName: characterSpellsTable.spellName,
 		spellLevel: characterSpellsTable.spellLevel,
 		spellUrl: characterSpellsTable.spellUrl,
+		spellDescription: characterSpellsTable.spellDescription,
 	};
 }
 

@@ -1,6 +1,6 @@
 import { SpellSlotUnavailableError } from "../types/index.js";
 export function assertSpellCanSaveToBucket(
-	spell: { level: number; source: "feature" | "spell" },
+	spell: { level: number; source: "feature" | "spell" | "custom" },
 	slotLevel: number,
 ) {
 	if (spell.source === "feature") {

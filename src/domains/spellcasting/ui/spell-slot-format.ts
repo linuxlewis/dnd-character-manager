@@ -4,7 +4,10 @@ export function formatSpellLevel(level: number) {
 	return `${level}${suffix}-level`;
 }
 
-export function formatSpellEntryDetail(entry: { level: number; source: "feature" | "spell" }) {
+export function formatSpellEntryDetail(entry: {
+	level: number;
+	source: "feature" | "spell" | "custom";
+}) {
 	if (entry.source === "feature") return `${formatSpellLevel(entry.level)} feature`;
 	if (entry.level === 0) return "Cantrip";
 	return `${formatSpellLevel(entry.level)} spell`;

@@ -4291,15 +4291,34 @@
 														"maximum": 20
 													},
 													"url": {
-														"type": "string",
-														"minLength": 1,
-														"maxLength": 240,
-														"pattern": "^\\/api\\/(?:2014|2024)\\/(?:features|spells)\\/[a-z0-9-]+$"
+														"anyOf": [
+															{
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 240,
+																"pattern": "^\\/api\\/(?:2014|2024)\\/(?:features|spells)\\/[a-z0-9-]+$"
+															},
+															{
+																"type": "string",
+																"const": ""
+															}
+														]
 													},
 													"source": {
 														"default": "spell",
 														"type": "string",
-														"enum": ["spell", "feature"]
+														"enum": ["spell", "feature", "custom"]
+													},
+													"description": {
+														"anyOf": [
+															{
+																"type": "string",
+																"maxLength": 4000
+															},
+															{
+																"type": "null"
+															}
+														]
 													}
 												},
 												"required": [
@@ -4361,27 +4380,62 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"type": "object",
-								"properties": {
-									"slotLevel": {
-										"type": "integer",
-										"minimum": 0,
-										"maximum": 9
+								"anyOf": [
+									{
+										"type": "object",
+										"properties": {
+											"slotLevel": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9
+											},
+											"spellIndex": {
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 120,
+												"pattern": "^[a-z0-9-]+$"
+											},
+											"source": {
+												"default": "spell",
+												"type": "string",
+												"enum": ["spell", "feature"]
+											}
+										},
+										"required": ["slotLevel", "spellIndex", "source"],
+										"additionalProperties": false
 									},
-									"spellIndex": {
-										"type": "string",
-										"minLength": 1,
-										"maxLength": 120,
-										"pattern": "^[a-z0-9-]+$"
-									},
-									"source": {
-										"default": "spell",
-										"type": "string",
-										"enum": ["spell", "feature"]
+									{
+										"type": "object",
+										"properties": {
+											"slotLevel": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9
+											},
+											"source": {
+												"type": "string",
+												"const": "custom"
+											},
+											"name": {
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 120,
+												"pattern": "\\S"
+											},
+											"level": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9
+											},
+											"description": {
+												"type": "string",
+												"maxLength": 4000
+											}
+										},
+										"required": ["slotLevel", "source", "name", "level"],
+										"additionalProperties": false
 									}
-								},
-								"required": ["slotLevel", "spellIndex", "source"],
-								"additionalProperties": false
+								]
 							}
 						}
 					}
@@ -4427,15 +4481,34 @@
 														"maximum": 20
 													},
 													"url": {
-														"type": "string",
-														"minLength": 1,
-														"maxLength": 240,
-														"pattern": "^\\/api\\/(?:2014|2024)\\/(?:features|spells)\\/[a-z0-9-]+$"
+														"anyOf": [
+															{
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 240,
+																"pattern": "^\\/api\\/(?:2014|2024)\\/(?:features|spells)\\/[a-z0-9-]+$"
+															},
+															{
+																"type": "string",
+																"const": ""
+															}
+														]
 													},
 													"source": {
 														"default": "spell",
 														"type": "string",
-														"enum": ["spell", "feature"]
+														"enum": ["spell", "feature", "custom"]
+													},
+													"description": {
+														"anyOf": [
+															{
+																"type": "string",
+																"maxLength": 4000
+															},
+															{
+																"type": "null"
+															}
+														]
 													}
 												},
 												"required": [
@@ -4577,18 +4650,36 @@
 													"maximum": 20
 												},
 												"url": {
-													"type": "string",
-													"minLength": 1,
-													"maxLength": 240,
-													"pattern": "^\\/api\\/(?:2014|2024)\\/(?:features|spells)\\/[a-z0-9-]+$"
+													"anyOf": [
+														{
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 240,
+															"pattern": "^\\/api\\/(?:2014|2024)\\/(?:features|spells)\\/[a-z0-9-]+$"
+														},
+														{
+															"type": "string",
+															"const": ""
+														}
+													]
 												},
 												"source": {
 													"default": "spell",
 													"type": "string",
-													"enum": ["spell", "feature"]
+													"enum": ["spell", "feature", "custom"]
+												},
+												"description": {
+													"anyOf": [
+														{
+															"type": "string",
+															"maxLength": 4000
+														},
+														{
+															"type": "null"
+														}
+													]
 												},
 												"desc": {
-													"minItems": 1,
 													"maxItems": 20,
 													"type": "array",
 													"items": {
@@ -4752,15 +4843,34 @@
 														"maximum": 20
 													},
 													"url": {
-														"type": "string",
-														"minLength": 1,
-														"maxLength": 240,
-														"pattern": "^\\/api\\/(?:2014|2024)\\/(?:features|spells)\\/[a-z0-9-]+$"
+														"anyOf": [
+															{
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 240,
+																"pattern": "^\\/api\\/(?:2014|2024)\\/(?:features|spells)\\/[a-z0-9-]+$"
+															},
+															{
+																"type": "string",
+																"const": ""
+															}
+														]
 													},
 													"source": {
 														"default": "spell",
 														"type": "string",
-														"enum": ["spell", "feature"]
+														"enum": ["spell", "feature", "custom"]
+													},
+													"description": {
+														"anyOf": [
+															{
+																"type": "string",
+																"maxLength": 4000
+															},
+															{
+																"type": "null"
+															}
+														]
 													}
 												},
 												"required": [

@@ -18,7 +18,7 @@ Track the health of each domain and architectural layer. Update this when you im
 | inventory | A | A | A | A | A | A | A | Owns currency calculations, scopes, items, treasury and history. R4b uses narrow identity access with transaction-bound ownership, current-state writes and atomic history; existing catalogue/browser coverage retained. [Evidence](./domain-inventory-ownership.md) |
 | characters | B | B | B | B | B | B | B | Identity, class, level and XP only; narrow access/locking and identity initialization. Creation/detail composition belongs to application. [Access evidence](./domain-character-access-creation.md) |
 | health | B | B | B | B | B | B | B | Owns HP/history, absolute updates, normalization, public initialization and UI. Real transaction/rollback/transfer and browser cache failure/retry coverage. [Backend](./domain-health-composition.md), [UI](./domain-health-ui.md) |
-| spellcasting | B | B | B | B | B | B | B | Owns slots/spells/defaults/history and focused modal workflows. Contended writes, bounded remote revalidation, cache origin and failure/retry covered; no general lost-response protocol. [Backend](./domain-spellcasting-backend.md), [workflows](./domain-spell-workflows.md) |
+| spellcasting | B | B | B | B | B | B | B | Route and browser tests cover character-owned custom spells, including reload, details, removal and session isolation. Contended writes, bounded remote revalidation, cache origin and failure/retry covered; no general lost-response protocol. [Backend](./domain-spellcasting-backend.md), [workflows](./domain-spell-workflows.md) |
 
 Extracted domains retain the prior B assessment; moving files or adding tests does
 not alone justify A. Inventory config is now graded explicitly because it owns

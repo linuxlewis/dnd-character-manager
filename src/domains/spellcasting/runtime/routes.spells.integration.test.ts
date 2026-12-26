@@ -26,6 +26,64 @@ afterEach(async () => {
 });
 
 describe("character spell routes with local catalogue data", () => {
+	it("saves, reads, and removes a custom spell without a catalogue entry", async () => {
+		const app = await buildServer();
+		try {
+			const cookie = await createSessionCookie(app);
+			const created = await app.inject({
+				method: "POST",
+				url: "/api/characters",
+				headers: { cookie },
+				payload: { name: "Custom caster", className: "Wizard", level: 3, maxHp: 20 },
+			});
+			const id = created.json().character.id;
+			const url = `/api/characters/${id}/spells`;
+			const invalid = await app.inject({
+				method: "POST",
+				url,
+				headers: { cookie },
+				payload: { slotLevel: 1, source: "custom", name: " ", level: 1 },
+			});
+			expect(invalid.statusCode).toBe(400);
+			const saved = await app.inject({
+				method: "POST",
+				url,
+				headers: { cookie },
+				payload: {
+					slotLevel: 2,
+					source: "custom",
+					name: "  Star Thread  ",
+					level: 1,
+					description: "  Threads of blue light.  ",
+				},
+			});
+			expect(saved.statusCode).toBe(200);
+			const spell = saved.json().spells[0];
+			expect(spell).toMatchObject({
+				source: "custom",
+				name: "Star Thread",
+				level: 1,
+				description: "Threads of blue light.",
+			});
+			const detailUrl = `${url}/${spell.id}`;
+			const otherCookie = await createSessionCookie(app);
+			expect(
+				(await app.inject({ method: "GET", url: detailUrl, headers: { cookie: otherCookie } }))
+					.statusCode,
+			).toBe(404);
+			const details = await app.inject({ method: "GET", url: detailUrl, headers: { cookie } });
+			expect(details.json().spell).toMatchObject({
+				name: "Star Thread",
+				desc: ["Threads of blue light."],
+				metadata: [],
+			});
+			const removed = await app.inject({ method: "DELETE", url: detailUrl, headers: { cookie } });
+			expect(removed.json()).toEqual({ spells: [] });
+		} finally {
+			await app.close();
+		}
+	});
+
 	it("searches, saves, and loads details from seeded SRD 2024 catalogue spells", async () => {
 		await createCatalogueSpellRepository().upsertSpells([staggeringSmiteSeed()]);
 		const app = await buildServer();
