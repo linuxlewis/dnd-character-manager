@@ -27,8 +27,10 @@ try {
 	const requested = process.argv.slice(2).filter((argument) => argument !== "--");
 	const capabilities = requested.length === 0 ? ["spells"] : requested;
 	if (capabilities.includes("all")) capabilities.splice(0, capabilities.length, "spells", "items");
-	if (capabilities.some((capability) => !["spells", "items"].includes(capability))) {
-		throw new Error('Seed targets must be "spells", "items", or "all".');
+	if (
+		capabilities.some((capability) => !["spells", "expanded-spells", "items"].includes(capability))
+	) {
+		throw new Error('Seed targets must be "spells", "expanded-spells", "items", or "all".');
 	}
 	const log = createLogger("catalogue.seed");
 	for (const capability of capabilities) {
@@ -40,6 +42,14 @@ try {
 					processed: result.processed,
 					sourceRevision: CATALOGUE_SOURCE_MANIFEST.sourceRevision,
 				},
+				"Catalogue capability seeded",
+			);
+			continue;
+		}
+		if (capability === "expanded-spells") {
+			const result = await createCatalogueSpellService().seedDndDataSpells();
+			log.info(
+				{ capability, ...result, sourceRevision: "dnd-data@1.0.0" },
 				"Catalogue capability seeded",
 			);
 			continue;

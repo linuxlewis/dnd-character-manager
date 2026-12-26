@@ -4,7 +4,10 @@ import { closeDb, getDb } from "@providers/database/index.js";
 import { inArray } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildServer } from "../../../app-server.js";
-import { createCatalogueSpellRepository } from "../../catalogue/repo/index.js";
+import {
+	createCatalogueSpellRepository,
+	loadDndDataSpellSeeds,
+} from "../../catalogue/repo/index.js";
 
 import { catalogueSpellsTable } from "../../catalogue/schema/index.js";
 
@@ -26,6 +29,73 @@ afterEach(async () => {
 });
 
 describe("character spell routes with local catalogue data", () => {
+	it("searches expanded spells by slot level and opens saved details", async () => {
+		const names = ["Aura of Vitality", "Spirit Shroud", "Find Greater Steed"];
+		const spells = (await loadDndDataSpellSeeds())
+			.filter(({ seed }) => names.includes(seed.name))
+			.map(({ seed }) => ({
+				...seed,
+				spellIndex: `${seed.spellIndex}-test`,
+				sourceKey: `${seed.sourceKey}-test`,
+				url: `${seed.url}-test`,
+			}));
+		seededSpellIndexes.push(...spells.map((spell) => spell.spellIndex));
+		const repository = createCatalogueSpellRepository();
+		await repository.upsertSpells(spells);
+		await repository.upsertSpells([staggeringSmiteSeed()]);
+		const app = await buildServer();
+		try {
+			const cookie = await createSessionCookie(app);
+			const created = await app.inject({
+				method: "POST",
+				url: "/api/characters",
+				headers: { cookie },
+				payload: { name: "Expanded fixture", className: "Paladin", level: 15, maxHp: 90 },
+			});
+			const path = `/api/characters/${created.json().character.id}/spells`;
+			expect(spells.map((spell) => spell.name)).toEqual(names);
+			for (const spell of spells) {
+				expect(
+					await repository.searchSpells({ query: spell.name, slotLevel: spell.level - 1 }),
+				).toEqual([]);
+				const search = await app.inject({
+					method: "POST",
+					url: `${path}/search`,
+					headers: { cookie },
+					payload: { query: spell.name, slotLevel: spell.level },
+				});
+				expect(search.json().spells).toMatchObject([
+					{ index: spell.spellIndex, name: spell.name, level: spell.level },
+				]);
+				const saved = await app.inject({
+					method: "POST",
+					url: path,
+					headers: { cookie },
+					payload: {
+						spellIndex: search.json().spells[0].index,
+						source: "spell",
+						slotLevel: spell.level,
+					},
+				});
+				const item = saved
+					.json()
+					.spells.find((row: { spellIndex: string }) => row.spellIndex === spell.spellIndex);
+				const details = await app.inject({
+					method: "GET",
+					url: `${path}/${item.id}`,
+					headers: { cookie },
+				});
+				expect(details.json().spell).toMatchObject({
+					name: spell.name,
+					desc: spell.desc,
+					metadata: spell.metadata,
+					higherLevel: spell.higherLevel,
+				});
+			}
+		} finally {
+			await app.close();
+		}
+	});
 	it("searches, saves, and loads details from seeded SRD 2024 catalogue spells", async () => {
 		await createCatalogueSpellRepository().upsertSpells([staggeringSmiteSeed()]);
 		const app = await buildServer();

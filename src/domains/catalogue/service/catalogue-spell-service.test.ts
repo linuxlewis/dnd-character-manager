@@ -54,6 +54,23 @@ type: spell
 `;
 
 describe("createCatalogueSpellService", () => {
+	it("keeps SRD names and prefers the 2024 PHB when supplemental books overlap", async () => {
+		const repository = fakeRepository();
+		repository.findSrdSpellNames.mockResolvedValue(["Ice Knife", "Antipathy/Sympathy"]);
+		const result = await createCatalogueSpellService({ repository }).seedDndDataSpells();
+		const added = repository.upsertSpells.mock.calls[0]?.[0] ?? [];
+		expect(result.processed).toBe(added.length);
+		expect(added.some((spell) => spell.name === "Ice Knife")).toBe(false);
+		expect(added.some((spell) => spell.name === "Antipathy Sympathy")).toBe(false);
+		expect(added.filter((spell) => spell.name === "Summon Beast")).toHaveLength(1);
+		expect(added).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ name: "Aura of Vitality" }),
+				expect.objectContaining({ name: "Spirit Shroud" }),
+				expect.objectContaining({ name: "Find Greater Steed" }),
+			]),
+		);
+	});
 	it("downloads Foundry spell source files and upserts parsed spells", async () => {
 		const repository = fakeRepository();
 		const fetcher = fakeFoundryFetcher({
@@ -212,6 +229,7 @@ function fakeRepository() {
 	return {
 		upsertSpells: vi.fn<CatalogueSpellRepository["upsertSpells"]>(async (spells) => spells.length),
 		countSpells: vi.fn<CatalogueSpellRepository["countSpells"]>(async () => 0),
+		findSrdSpellNames: vi.fn<CatalogueSpellRepository["findSrdSpellNames"]>(async () => []),
 		searchSpells: vi.fn<CatalogueSpellRepository["searchSpells"]>(async () => []),
 		findSpell: vi.fn<CatalogueSpellRepository["findSpell"]>(async () => null),
 	};

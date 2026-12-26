@@ -72,7 +72,9 @@ export function createCatalogueItemService(
 	options: CatalogueItemServiceOptions = {},
 ): CatalogueItemService {
 	const repository = options.repository ?? createCatalogueItemRepository();
-	const spellCount = options.spellCount ?? (() => createCatalogueSpellRepository().countSpells());
+	const spellCount =
+		options.spellCount ??
+		(() => createCatalogueSpellRepository().countSpells(FOUNDRY_DND5E_SOURCE));
 	const fetcher = options.fetcher ?? fetch;
 	const auditGate = options.auditGate ?? assertCatalogueItemSourceAudit;
 

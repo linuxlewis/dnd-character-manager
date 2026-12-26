@@ -1,6 +1,7 @@
 import { getDb } from "@providers/database/index.js";
 import { and, asc, count, eq, gt, ilike, lte, sql } from "drizzle-orm";
 import { z } from "zod";
+import { canonicalSpellName } from "../config/spell-name.js";
 import { catalogueSpellsTable } from "../schema/index.js";
 import type {
 	CatalogueSpellDetails,
@@ -8,17 +9,17 @@ import type {
 	CatalogueSpellSeed,
 } from "../types/index.js";
 import {
-	CatalogueSourceSchema,
 	CatalogueSpellDetailsSchema,
 	CatalogueSpellDetailTextSchema,
 	CatalogueSpellMetadataItemSchema,
 	CatalogueSpellSearchResultSchema,
 	CatalogueSpellSeedSchema,
+	CatalogueSpellSourceSchema,
 	RulesVersionSchema,
 } from "../types/index.js";
 
 const CatalogueSpellRowSchema = z.object({
-	source: CatalogueSourceSchema,
+	source: CatalogueSpellSourceSchema,
 	sourceKey: z.string(),
 	sourcePath: z.string(),
 	rulesVersion: RulesVersionSchema,
@@ -40,7 +41,8 @@ export interface SearchCatalogueSpellsInput {
 
 export interface CatalogueSpellRepository {
 	upsertSpells(spells: CatalogueSpellSeed[]): Promise<number>;
-	countSpells(): Promise<number>;
+	countSpells(source?: CatalogueSpellDetails["source"]): Promise<number>;
+	findSrdSpellNames(): Promise<string[]>;
 	searchSpells(input: SearchCatalogueSpellsInput): Promise<CatalogueSpellSearchResult[]>;
 	findSpell(spellIndex: string): Promise<CatalogueSpellDetails | null>;
 }
@@ -76,9 +78,23 @@ export function createCatalogueSpellRepository(): CatalogueSpellRepository {
 			return parsed.length;
 		},
 
-		async countSpells() {
-			const [row] = await getDb().select({ value: count() }).from(catalogueSpellsTable);
+		async countSpells(source) {
+			const [row] = await getDb()
+				.select({ value: count() })
+				.from(catalogueSpellsTable)
+				.where(source ? eq(catalogueSpellsTable.source, source) : undefined);
 			return Number(row?.value ?? 0);
+		},
+
+		async findSrdSpellNames() {
+			const rows = await getDb()
+				.select({ name: catalogueSpellsTable.spellName })
+				.from(catalogueSpellsTable)
+				.where(eq(catalogueSpellsTable.source, "foundry-dnd5e"));
+			return z
+				.array(z.object({ name: z.string() }))
+				.parse(rows)
+				.map((row) => row.name);
 		},
 
 		async searchSpells(input) {
@@ -96,7 +112,20 @@ export function createCatalogueSpellRepository(): CatalogueSpellRepository {
 				)
 				.orderBy(asc(catalogueSpellsTable.spellLevel), asc(catalogueSpellsTable.spellName));
 
-			return rows.map(toCatalogueSpellSearchResult);
+			const preferred = new Map<string, (typeof rows)[number]>();
+			for (const row of rows) {
+				const key = canonicalSpellName(row.spellName);
+				const current = preferred.get(key);
+				if (!current || (row.source === "foundry-dnd5e" && current.source !== "foundry-dnd5e")) {
+					preferred.set(key, row);
+				}
+			}
+			return [...preferred.values()]
+				.sort(
+					(left, right) =>
+						left.spellLevel - right.spellLevel || left.spellName.localeCompare(right.spellName),
+				)
+				.map(toCatalogueSpellSearchResult);
 		},
 
 		async findSpell(spellIndex) {
