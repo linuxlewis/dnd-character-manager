@@ -1,9 +1,14 @@
 import type { DatabaseTransaction } from "@providers/database/index.js";
 import { getDb } from "@providers/database/index.js";
 import { and, asc, eq } from "drizzle-orm";
-import { charactersTable } from "../schema/index.js";
+import { lockOwnedCharacter } from "../access/index.js";
+import { charactersTable, characterSharesTable as shares } from "../schema/index.js";
 import type { CharacterSummary } from "../types/index.js";
-import { CharacterIdSchema } from "../types/index.js";
+import {
+	CharacterIdSchema,
+	CharacterShareSchema,
+	type UpdateCharacterShareRequest,
+} from "../types/index.js";
 import { toCharacterSummary } from "./character-mappers.js";
 
 export interface CharacterRepository {
@@ -90,4 +95,31 @@ export async function insertCharacterIdentity(
 		.values({ userId, ...input })
 		.returning({ id: charactersTable.id });
 	return CharacterIdSchema.parse(created?.id);
+}
+
+export async function accessCharacterShare(
+	userId: string,
+	characterId: string,
+	change?: UpdateCharacterShareRequest,
+	newToken?: string,
+) {
+	return getDb().transaction(async (tx) => {
+		if (!(await lockOwnedCharacter(userId, characterId, tx))) return null;
+		const matches = eq(shares.characterId, characterId);
+		if (change?.action === "disable") await tx.delete(shares).where(matches);
+		if (change?.action === "enable" && newToken)
+			await tx
+				.insert(shares)
+				.values({ characterId, token: newToken })
+				.onConflictDoNothing({ target: shares.characterId });
+		if (change?.action === "regenerate" && newToken)
+			await tx.update(shares).set({ token: newToken }).where(matches);
+		if (change?.action === "inventory")
+			await tx.update(shares).set({ includeInventory: change.includeInventory }).where(matches);
+		const [row] = await tx
+			.select({ token: shares.token, includeInventory: shares.includeInventory })
+			.from(shares)
+			.where(matches);
+		return CharacterShareSchema.parse(row ?? { token: null, includeInventory: false });
+	});
 }

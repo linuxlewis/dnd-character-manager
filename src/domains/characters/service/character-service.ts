@@ -1,7 +1,8 @@
+import { randomBytes } from "node:crypto";
 import type { DatabaseTransaction } from "@providers/database/index.js";
 import { getDb } from "@providers/database/index.js";
 import { findOwnedCharacter } from "../access/index.js";
-import { insertCharacterIdentity } from "../repo/character-repository.js";
+import { accessCharacterShare, insertCharacterIdentity } from "../repo/character-repository.js";
 import type { CharacterRepository } from "../repo/index.js";
 import { createCharacterRepository } from "../repo/index.js";
 import type {
@@ -9,6 +10,7 @@ import type {
 	UpdateCharacterExperienceRequest,
 	UpdateCharacterLevelRequest,
 	UpdateCharacterNameRequest,
+	UpdateCharacterShareRequest,
 } from "../types/index.js";
 import { CharacterSummarySchema, CharacterUserIdSchema } from "../types/index.js";
 import { CharacterNotFoundError } from "./character-errors.js";
@@ -89,4 +91,18 @@ export async function requireOwnedCharacter(userId: string, characterId: string)
 	const character = await findOwnedCharacter(userId, characterId, getDb());
 	if (!character) throw new CharacterNotFoundError();
 	return character;
+}
+
+export async function manageCharacterShare(
+	userId: string,
+	characterId: string,
+	change?: UpdateCharacterShareRequest,
+) {
+	const token =
+		change?.action === "enable" || change?.action === "regenerate"
+			? randomBytes(24).toString("hex")
+			: undefined;
+	const share = await accessCharacterShare(userId, characterId, change, token);
+	if (!share) throw new CharacterNotFoundError();
+	return share;
 }

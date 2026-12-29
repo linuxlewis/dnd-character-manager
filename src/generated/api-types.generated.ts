@@ -13,10 +13,12 @@ export type {
 export type {
 	CharacterAttributesResponse,
 	CharacterAttributesUpdateRequest,
+	CharacterShare,
 	ListCharactersResponse,
 	UpdateCharacterExperienceRequest,
 	UpdateCharacterLevelRequest,
 	UpdateCharacterNameRequest,
+	UpdateCharacterShareRequest,
 } from "../domains/characters/types/index.js";
 export type {
 	UpdateCharacterHealthRequest,

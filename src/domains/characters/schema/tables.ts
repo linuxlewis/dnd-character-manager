@@ -1,6 +1,7 @@
 import { userTable } from "@providers/auth/schema.js";
 import { sql } from "drizzle-orm";
 import {
+	boolean,
 	check,
 	index,
 	integer,
@@ -78,3 +79,11 @@ export const characterProficienciesTable = pgTable(
 		),
 	],
 );
+
+export const characterSharesTable = pgTable("character_shares", {
+	characterId: uuid("character_id")
+		.primaryKey()
+		.references(() => charactersTable.id, { onDelete: "cascade" }),
+	token: text("token").notNull().unique(),
+	includeInventory: boolean("include_inventory").notNull().default(false),
+});

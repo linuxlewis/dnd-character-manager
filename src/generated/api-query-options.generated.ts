@@ -24,6 +24,12 @@ export function createApiQueryOptions(client: ApiClient = apiClient) {
 				queryFn: () => client.getCharacter(params, options),
 			}),
 
+		getCharacterShare: (params: { characterId: string }, options: ApiRequestOptions = {}) =>
+			queryOptions({
+				queryKey: apiQueryKeys.getCharacterShare(params),
+				queryFn: () => client.getCharacterShare(params, options),
+			}),
+
 		listCharacters: (options: ApiRequestOptions = {}) =>
 			queryOptions({
 				queryKey: apiQueryKeys.listCharacters(),

@@ -4,8 +4,8 @@ import * as schema from "./schema.js";
 
 it("registers each physical table and relation configuration once", () => {
 	const tables = Object.values(schema).filter((value) => is(value, Table));
-	expect(tables).toHaveLength(19);
-	expect(new Set(tables).size).toBe(19);
+	expect(tables).toHaveLength(20);
+	expect(new Set(tables).size).toBe(20);
 	expect(tables.map(getTableName).sort()).toEqual([
 		"account",
 		"catalogue_item_seed_audits",
@@ -15,6 +15,7 @@ it("registers each physical table and relation configuration once", () => {
 		"character_health",
 		"character_health_events",
 		"character_proficiencies",
+		"character_shares",
 		"character_spell_slot_events",
 		"character_spell_slots",
 		"character_spells",

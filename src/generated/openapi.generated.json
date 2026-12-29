@@ -2122,6 +2122,545 @@
 				}
 			}
 		},
+		"/api/characters/{characterId}/share": {
+			"get": {
+				"operationId": "getCharacterShare",
+				"summary": "Read sharing settings",
+				"tags": ["characters"],
+				"parameters": [
+					{
+						"name": "characterId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Character sharing settings",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"token": {
+											"anyOf": [
+												{
+													"type": "string",
+													"pattern": "^[a-f0-9]{48}$"
+												},
+												{
+													"type": "null"
+												}
+											]
+										},
+										"includeInventory": {
+											"type": "boolean"
+										}
+									},
+									"required": ["token", "includeInventory"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Character not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"operationId": "updateCharacterShare",
+				"summary": "Manage sharing",
+				"tags": ["characters"],
+				"parameters": [
+					{
+						"name": "characterId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"const": "enable"
+											}
+										},
+										"required": ["action"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"const": "disable"
+											}
+										},
+										"required": ["action"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"const": "regenerate"
+											}
+										},
+										"required": ["action"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"const": "inventory"
+											},
+											"includeInventory": {
+												"type": "boolean"
+											}
+										},
+										"required": ["action", "includeInventory"],
+										"additionalProperties": false
+									}
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Character sharing settings",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"token": {
+											"anyOf": [
+												{
+													"type": "string",
+													"pattern": "^[a-f0-9]{48}$"
+												},
+												{
+													"type": "null"
+												}
+											]
+										},
+										"includeInventory": {
+											"type": "boolean"
+										}
+									},
+									"required": ["token", "includeInventory"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Character not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/shared/{token}": {
+			"get": {
+				"operationId": "getSharedCharacter",
+				"summary": "Read a public character synopsis",
+				"tags": ["characters"],
+				"parameters": [
+					{
+						"name": "token",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-f0-9]{48}$"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Public synopsis",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 120,
+											"pattern": "\\S"
+										},
+										"className": {
+											"type": "string",
+											"enum": [
+												"Barbarian",
+												"Bard",
+												"Cleric",
+												"Druid",
+												"Fighter",
+												"Monk",
+												"Paladin",
+												"Ranger",
+												"Rogue",
+												"Sorcerer",
+												"Warlock",
+												"Wizard"
+											]
+										},
+										"level": {
+											"type": "integer",
+											"minimum": 1,
+											"maximum": 20
+										},
+										"health": {
+											"type": "object",
+											"properties": {
+												"currentHp": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 9999
+												},
+												"maxHp": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9999
+												},
+												"temporaryHp": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 9999
+												},
+												"effectiveMaxHp": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 9999
+												}
+											},
+											"required": ["currentHp", "maxHp", "temporaryHp", "effectiveMaxHp"],
+											"additionalProperties": false
+										},
+										"scores": {
+											"type": "object",
+											"properties": {
+												"strength": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 30
+												},
+												"dexterity": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 30
+												},
+												"constitution": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 30
+												},
+												"intelligence": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 30
+												},
+												"wisdom": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 30
+												},
+												"charisma": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 30
+												}
+											},
+											"required": [
+												"strength",
+												"dexterity",
+												"constitution",
+												"intelligence",
+												"wisdom",
+												"charisma"
+											],
+											"additionalProperties": false
+										},
+										"modifiers": {
+											"type": "object",
+											"properties": {
+												"strength": {
+													"type": "integer",
+													"minimum": -5,
+													"maximum": 10
+												},
+												"dexterity": {
+													"type": "integer",
+													"minimum": -5,
+													"maximum": 10
+												},
+												"constitution": {
+													"type": "integer",
+													"minimum": -5,
+													"maximum": 10
+												},
+												"intelligence": {
+													"type": "integer",
+													"minimum": -5,
+													"maximum": 10
+												},
+												"wisdom": {
+													"type": "integer",
+													"minimum": -5,
+													"maximum": 10
+												},
+												"charisma": {
+													"type": "integer",
+													"minimum": -5,
+													"maximum": 10
+												}
+											},
+											"required": [
+												"strength",
+												"dexterity",
+												"constitution",
+												"intelligence",
+												"wisdom",
+												"charisma"
+											],
+											"additionalProperties": false
+										},
+										"saves": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"label": {
+														"type": "string"
+													},
+													"total": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													}
+												},
+												"required": ["label", "total"],
+												"additionalProperties": false
+											}
+										},
+										"skills": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"label": {
+														"type": "string"
+													},
+													"total": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													}
+												},
+												"required": ["label", "total"],
+												"additionalProperties": false
+											}
+										},
+										"spells": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"name": {
+														"type": "string"
+													},
+													"level": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													}
+												},
+												"required": ["name", "level"],
+												"additionalProperties": false
+											}
+										},
+										"features": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"inventory": {
+											"type": "object",
+											"properties": {
+												"coins": {
+													"type": "object",
+													"properties": {
+														"cp": {
+															"type": "integer",
+															"minimum": 0,
+															"maximum": 2147483647
+														},
+														"sp": {
+															"type": "integer",
+															"minimum": 0,
+															"maximum": 2147483647
+														},
+														"gp": {
+															"type": "integer",
+															"minimum": 0,
+															"maximum": 2147483647
+														},
+														"pp": {
+															"type": "integer",
+															"minimum": 0,
+															"maximum": 2147483647
+														}
+													},
+													"required": ["cp", "sp", "gp", "pp"],
+													"additionalProperties": false
+												},
+												"items": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"name": {
+																"type": "string"
+															},
+															"quantity": {
+																"type": "integer",
+																"minimum": -9007199254740991,
+																"maximum": 9007199254740991
+															}
+														},
+														"required": ["name", "quantity"],
+														"additionalProperties": false
+													}
+												}
+											},
+											"required": ["coins", "items"],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"name",
+										"className",
+										"level",
+										"health",
+										"scores",
+										"modifiers",
+										"saves",
+										"skills",
+										"spells",
+										"features"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/characters/{characterId}/health": {
 			"put": {
 				"operationId": "updateCharacterHealth",

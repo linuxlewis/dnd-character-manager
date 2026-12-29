@@ -43,7 +43,7 @@ export default defineConfig({
 			},
 			workbox: {
 				cleanupOutdatedCaches: true,
-				navigateFallbackDenylist: [/^\/api\//],
+				navigateFallbackDenylist: [/^\/api\//, /^\/s\//],
 			},
 		}),
 	],
@@ -69,6 +69,7 @@ export default defineConfig({
 
 function apiProxy() {
 	return {
+		"/s/": { target: process.env.API_ORIGIN ?? "http://localhost:4000", changeOrigin: true },
 		"/api": {
 			target: process.env.API_ORIGIN ?? "http://localhost:4000",
 			changeOrigin: true,
