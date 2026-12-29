@@ -25,6 +25,12 @@ test("share a character with a signed-out reader and revoke access", async ({ pa
 	await reader.reload();
 	await expect(reader.getByText("Quarterstaff", { exact: false })).toBeVisible();
 	await expect(reader.getByText(/12 GP/)).toBeVisible();
+	await page.getByRole("button", { name: "Regenerate link" }).click();
+	await page.getByRole("button", { name: "Create new link" }).click();
+	await expect(link).not.toHaveValue(url);
+	expect((await reader.reload())?.status()).toBe(404);
+	expect((await reader.goto(await link.inputValue()))?.status()).toBe(200);
+	await expect(reader.getByText(/12 GP/)).toBeVisible();
 	await page.getByRole("switch", { name: "Public link" }).click();
 	await expect(link).toHaveCount(0);
 	expect((await reader.reload())?.status()).toBe(404);

@@ -468,7 +468,12 @@ test("mobile workspace character actions have dedicated triggers and exact focus
 		}
 		await captureMobileEvidence(page, info, `character-actions-${width}`, ["H1", "H2", "V5"]);
 		await menu.click();
-		await expect(page.getByRole("menuitem")).toHaveText(["Sign in", "About", "Privacy Policy"]);
+		await expect(page.getByRole("menuitem")).toHaveText([
+			"Share",
+			"Sign in",
+			"About",
+			"Privacy Policy",
+		]);
 		await captureMobileEvidence(page, info, `account-menu-${width}`, ["H1", "E5"]);
 		await page.keyboard.press("Escape");
 		await identity.click();
