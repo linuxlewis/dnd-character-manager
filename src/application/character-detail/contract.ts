@@ -2,11 +2,16 @@ import type { ApiRouteContract } from "@providers/openapi/index.js";
 import { z } from "zod";
 import {
 	CharacterIdSchema,
+	ShareTokenSchema,
 	UpdateCharacterExperienceRequestSchema,
 	UpdateCharacterLevelRequestSchema,
 	UpdateCharacterNameRequestSchema,
 } from "../../domains/characters/types/index.js";
-import { CharacterDetailResponseSchema, CreateCharacterRequestSchema } from "./types/index.js";
+import {
+	CharacterDetailResponseSchema,
+	CreateCharacterRequestSchema,
+	SharedCharacterSchema,
+} from "./types/index.js";
 
 const CharacterPathParamsSchema = z.object({ characterId: CharacterIdSchema });
 const characterTypeImports = [
@@ -171,5 +176,17 @@ export const characterDetailRouteContracts = [
 		},
 		summary: "Download a Foundry dnd5e actor",
 		tags: ["characters"],
+	},
+	{
+		method: "get",
+		operationId: "getSharedCharacter",
+		summary: "Read a public character synopsis",
+		path: "/api/shared/:token",
+		pathParams: z.object({ token: ShareTokenSchema }),
+		tags: ["characters"],
+		responses: {
+			200: { description: "Public synopsis", schema: SharedCharacterSchema },
+			404: { description: "Not found", schema: ErrorResponseSchema },
+		},
 	},
 ] as const satisfies readonly ApiRouteContract[];

@@ -3,8 +3,9 @@ import { closeDb, getDb } from "@providers/database/index.js";
 import { eq } from "drizzle-orm";
 import Fastify from "fastify";
 import { afterAll, expect, it } from "vitest";
-import { createCharacter } from "../../character-detail/workflows/create-character.js";
-import { registerShareRoutes } from "./share.js";
+import { registerCharacterRoutes } from "../../../domains/characters/runtime/index.js";
+import { createCharacter } from "../workflows/create-character.js";
+import { registerSharedCharacterRoutes } from "./share.js";
 
 afterAll(closeDb);
 it("restricts settings to the owner and invalidates rotated and disabled links", async () => {
@@ -12,7 +13,8 @@ it("restricts settings to the owner and invalidates rotated and disabled links",
 	const user = { id: owner, name: "Owner", isAnonymous: false };
 	const db = getDb();
 	const app = Fastify();
-	await registerShareRoutes(app, async () => ({ user }));
+	await registerCharacterRoutes(app, { getCurrentUser: async () => ({ user }) });
+	registerSharedCharacterRoutes(app);
 	try {
 		await db
 			.insert(userTable)

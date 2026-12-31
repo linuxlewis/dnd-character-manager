@@ -2122,228 +2122,6 @@
 				}
 			}
 		},
-		"/api/characters/{characterId}/share": {
-			"get": {
-				"operationId": "getCharacterShare",
-				"summary": "Read sharing settings",
-				"tags": ["characters"],
-				"parameters": [
-					{
-						"name": "characterId",
-						"in": "path",
-						"required": true,
-						"schema": {
-							"type": "string",
-							"format": "uuid",
-							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-						}
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "Character sharing settings",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "object",
-									"properties": {
-										"token": {
-											"anyOf": [
-												{
-													"type": "string",
-													"pattern": "^[a-f0-9]{48}$"
-												},
-												{
-													"type": "null"
-												}
-											]
-										},
-										"includeInventory": {
-											"type": "boolean"
-										}
-									},
-									"required": ["token", "includeInventory"],
-									"additionalProperties": false
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid request",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "object",
-									"properties": {
-										"error": {
-											"type": "string"
-										}
-									},
-									"required": ["error"],
-									"additionalProperties": false
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Character not found",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "object",
-									"properties": {
-										"error": {
-											"type": "string"
-										}
-									},
-									"required": ["error"],
-									"additionalProperties": false
-								}
-							}
-						}
-					}
-				}
-			},
-			"put": {
-				"operationId": "updateCharacterShare",
-				"summary": "Manage sharing",
-				"tags": ["characters"],
-				"parameters": [
-					{
-						"name": "characterId",
-						"in": "path",
-						"required": true,
-						"schema": {
-							"type": "string",
-							"format": "uuid",
-							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"oneOf": [
-									{
-										"type": "object",
-										"properties": {
-											"action": {
-												"type": "string",
-												"const": "enable"
-											}
-										},
-										"required": ["action"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"action": {
-												"type": "string",
-												"const": "disable"
-											}
-										},
-										"required": ["action"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"action": {
-												"type": "string",
-												"const": "regenerate"
-											}
-										},
-										"required": ["action"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"action": {
-												"type": "string",
-												"const": "inventory"
-											},
-											"includeInventory": {
-												"type": "boolean"
-											}
-										},
-										"required": ["action", "includeInventory"],
-										"additionalProperties": false
-									}
-								]
-							}
-						}
-					}
-				},
-				"responses": {
-					"200": {
-						"description": "Character sharing settings",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "object",
-									"properties": {
-										"token": {
-											"anyOf": [
-												{
-													"type": "string",
-													"pattern": "^[a-f0-9]{48}$"
-												},
-												{
-													"type": "null"
-												}
-											]
-										},
-										"includeInventory": {
-											"type": "boolean"
-										}
-									},
-									"required": ["token", "includeInventory"],
-									"additionalProperties": false
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid request",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "object",
-									"properties": {
-										"error": {
-											"type": "string"
-										}
-									},
-									"required": ["error"],
-									"additionalProperties": false
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Character not found",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "object",
-									"properties": {
-										"error": {
-											"type": "string"
-										}
-									},
-									"required": ["error"],
-									"additionalProperties": false
-								}
-							}
-						}
-					}
-				}
-			}
-		},
 		"/api/shared/{token}": {
 			"get": {
 				"operationId": "getSharedCharacter",
@@ -3641,6 +3419,228 @@
 					},
 					"400": {
 						"description": "Invalid character attributes",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Character not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/characters/{characterId}/share": {
+			"get": {
+				"operationId": "getCharacterShare",
+				"summary": "Read sharing settings",
+				"tags": ["characters"],
+				"parameters": [
+					{
+						"name": "characterId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Character sharing settings",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"token": {
+											"anyOf": [
+												{
+													"type": "string",
+													"pattern": "^[a-f0-9]{48}$"
+												},
+												{
+													"type": "null"
+												}
+											]
+										},
+										"includeInventory": {
+											"type": "boolean"
+										}
+									},
+									"required": ["token", "includeInventory"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Character not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"additionalProperties": false
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"operationId": "updateCharacterShare",
+				"summary": "Manage sharing",
+				"tags": ["characters"],
+				"parameters": [
+					{
+						"name": "characterId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"const": "enable"
+											}
+										},
+										"required": ["action"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"const": "disable"
+											}
+										},
+										"required": ["action"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"const": "regenerate"
+											}
+										},
+										"required": ["action"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"const": "inventory"
+											},
+											"includeInventory": {
+												"type": "boolean"
+											}
+										},
+										"required": ["action", "includeInventory"],
+										"additionalProperties": false
+									}
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Character sharing settings",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"token": {
+											"anyOf": [
+												{
+													"type": "string",
+													"pattern": "^[a-f0-9]{48}$"
+												},
+												{
+													"type": "null"
+												}
+											]
+										},
+										"includeInventory": {
+											"type": "boolean"
+										}
+									},
+									"required": ["token", "includeInventory"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
 						"content": {
 							"application/json": {
 								"schema": {

@@ -1,12 +1,14 @@
 import type { DatabaseTransaction } from "@providers/database/index.js";
 import { getDb } from "@providers/database/index.js";
 import { and, asc, eq } from "drizzle-orm";
+import { z } from "zod";
 import { lockOwnedCharacter } from "../access/index.js";
 import { charactersTable, characterSharesTable as shares } from "../schema/index.js";
 import type { CharacterSummary } from "../types/index.js";
 import {
 	CharacterIdSchema,
 	CharacterShareSchema,
+	CharacterUserIdSchema,
 	type UpdateCharacterShareRequest,
 } from "../types/index.js";
 import { toCharacterSummary } from "./character-mappers.js";
@@ -122,4 +124,22 @@ export async function accessCharacterShare(
 			.where(matches);
 		return CharacterShareSchema.parse(row ?? { token: null, includeInventory: false });
 	});
+}
+
+const ShareAccessSchema = z.object({
+	userId: CharacterUserIdSchema,
+	characterId: CharacterIdSchema,
+	includeInventory: z.boolean(),
+});
+export async function findCharacterShareAccess(token: string) {
+	const [row] = await getDb()
+		.select({
+			userId: charactersTable.userId,
+			characterId: shares.characterId,
+			includeInventory: shares.includeInventory,
+		})
+		.from(shares)
+		.innerJoin(charactersTable, eq(shares.characterId, charactersTable.id))
+		.where(eq(shares.token, token));
+	return row ? ShareAccessSchema.parse(row) : null;
 }

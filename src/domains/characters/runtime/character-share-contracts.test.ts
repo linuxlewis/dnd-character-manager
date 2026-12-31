@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { shareRouteContracts } from "./contract.js";
+import { shareRouteContracts } from "./character-share-contracts.js";
 
 it("requires an explicit inventory choice and ignores client-supplied tokens", () => {
 	const update = shareRouteContracts[1].requestBody;

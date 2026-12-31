@@ -2,7 +2,11 @@ import { randomBytes } from "node:crypto";
 import type { DatabaseTransaction } from "@providers/database/index.js";
 import { getDb } from "@providers/database/index.js";
 import { findOwnedCharacter } from "../access/index.js";
-import { accessCharacterShare, insertCharacterIdentity } from "../repo/character-repository.js";
+import {
+	accessCharacterShare,
+	findCharacterShareAccess,
+	insertCharacterIdentity,
+} from "../repo/character-repository.js";
 import type { CharacterRepository } from "../repo/index.js";
 import { createCharacterRepository } from "../repo/index.js";
 import type {
@@ -12,7 +16,7 @@ import type {
 	UpdateCharacterNameRequest,
 	UpdateCharacterShareRequest,
 } from "../types/index.js";
-import { CharacterSummarySchema, CharacterUserIdSchema } from "../types/index.js";
+import { CharacterSummarySchema, CharacterUserIdSchema, ShareTokenSchema } from "../types/index.js";
 import { CharacterNotFoundError } from "./character-errors.js";
 
 export interface CharacterService {
@@ -105,4 +109,8 @@ export async function manageCharacterShare(
 	const share = await accessCharacterShare(userId, characterId, change, token);
 	if (!share) throw new CharacterNotFoundError();
 	return share;
+}
+
+export function resolveCharacterShare(token: string) {
+	return findCharacterShareAccess(ShareTokenSchema.parse(token));
 }

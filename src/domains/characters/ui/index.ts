@@ -16,3 +16,5 @@ export {
 	parseCharacterRoute,
 	shouldHandleCharacterLink,
 } from "./character-route.js";
+
+export { CharacterShareSettings } from "./character-share-settings.js";

@@ -3,10 +3,8 @@ import { z } from "zod";
 import {
 	CharacterIdSchema,
 	CharacterShareSchema,
-	ShareTokenSchema,
 	UpdateCharacterShareRequestSchema,
-} from "../../domains/characters/types/index.js";
-import { SharedCharacterSchema } from "./types/index.js";
+} from "../types/index.js";
 
 const error = z.object({ error: z.string() });
 const owner = {
@@ -54,18 +52,6 @@ export const shareRouteContracts = [
 			...client,
 			functionName: "updateCharacterShare",
 			requestBodyType: "UpdateCharacterShareRequest",
-		},
-	},
-	{
-		method: "get",
-		operationId: "getSharedCharacter",
-		summary: "Read a public character synopsis",
-		path: "/api/shared/:token",
-		pathParams: z.object({ token: ShareTokenSchema }),
-		tags: ["characters"],
-		responses: {
-			200: { description: "Public synopsis", schema: SharedCharacterSchema },
-			404: { description: "Not found", schema: error },
 		},
 	},
 ] as const satisfies readonly ApiRouteContract[];

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { renderSharedCharacter } from "./page.js";
+import { renderSharedCharacter } from "./shared-page.js";
 
 it("escapes player text in the sheet and link preview", () => {
 	const scores = {

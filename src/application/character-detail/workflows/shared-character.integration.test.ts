@@ -2,10 +2,10 @@ import { userTable } from "@providers/auth/schema.js";
 import { closeDb, getDb } from "@providers/database/index.js";
 import { eq } from "drizzle-orm";
 import { afterAll, expect, it } from "vitest";
-import { manageCharacterShare } from "../../domains/characters/service/index.js";
-import { createCharacterItemService } from "../../domains/inventory/service/index.js";
-import { createCharacter } from "../character-detail/workflows/create-character.js";
-import { getSharedCharacter } from "./query.js";
+import { manageCharacterShare } from "../../../domains/characters/service/index.js";
+import { createCharacterItemService } from "../../../domains/inventory/service/index.js";
+import { createCharacter } from "./create-character.js";
+import { getSharedCharacter } from "./shared-character.js";
 
 afterAll(closeDb);
 it("projects only item quantities, names and coins while inventory sharing is enabled", async () => {

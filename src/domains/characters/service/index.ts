@@ -13,4 +13,5 @@ export {
 	initializeCharacterIdentity,
 	manageCharacterShare,
 	requireOwnedCharacter,
+	resolveCharacterShare,
 } from "./character-service.js";
