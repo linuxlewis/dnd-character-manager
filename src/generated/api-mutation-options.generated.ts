@@ -20,6 +20,7 @@ import type {
 	UpdateCharacterItemRequest,
 	UpdateCharacterLevelRequest,
 	UpdateCharacterNameRequest,
+	UpdateCharacterShareRequest,
 	UpdateCharacterSpellSlotsRequest,
 	UseCharacterSpellSlotRequest,
 } from "./api-types.generated.js";
@@ -92,6 +93,15 @@ export function createApiMutationOptions(client: ApiClient = apiClient) {
 					params: { characterId: string };
 					body: CharacterAttributesUpdateRequest;
 				}) => client.updateCharacterAttributes(variables.params, variables.body, options),
+			}),
+
+		updateCharacterShare: (options: ApiRequestOptions = {}) =>
+			mutationOptions({
+				mutationKey: ["api", "updateCharacterShare"] as const,
+				mutationFn: (variables: {
+					params: { characterId: string };
+					body: UpdateCharacterShareRequest;
+				}) => client.updateCharacterShare(variables.params, variables.body, options),
 			}),
 
 		updateCharacterSpellSlots: (options: ApiRequestOptions = {}) =>

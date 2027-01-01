@@ -200,3 +200,7 @@ The character detail integration test checks the JSON attachment against saved c
 health, proficiency, spell, item and coin data. It checks anonymous and non-owner rejection.
 The magic-link browser journey checks the signed-in download. Import into Foundry v13 with
 dnd5e 5.2.1 remains a manual check. Use a disposable actor because Import Data overwrites it.
+
+## Public character sharing
+
+Integration tests cover owner isolation, token rotation and revocation, public response fields, and inventory consent. Playwright opens a shared character in a fresh browser context, checks mobile width and optional items and coins, and verifies a 404 after revocation.

@@ -11,6 +11,7 @@ import {
 } from "../../../domains/characters/types/index.js";
 import { createCharacterDetailService } from "../workflows/character-detail.js";
 import { exportFoundryActor } from "../workflows/foundry.js";
+import { registerSharedCharacterRoutes } from "./share.js";
 export async function registerCharacterDetailRoutes(
 	app: FastifyInstance,
 	options: {
@@ -18,6 +19,7 @@ export async function registerCharacterDetailRoutes(
 		characterService?: ReturnType<typeof createCharacterDetailService>;
 	} = {},
 ) {
+	registerSharedCharacterRoutes(app);
 	const getCurrentUser = options.getCurrentUser ?? getOrCreateCurrentUser;
 	const characterService = options.characterService ?? createCharacterDetailService();
 	app.get("/api/characters/:characterId/foundry", async (request, reply) => {

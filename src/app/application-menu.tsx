@@ -3,6 +3,7 @@ import { useMergedRef } from "@mantine/hooks";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserRound } from "lucide-react";
 import { type Ref, useRef, useState } from "react";
+import { CharacterShareSettings } from "../domains/characters/ui/index.js";
 import {
 	apiMutations,
 	apiQueries,
@@ -21,7 +22,7 @@ export function ApplicationMenu({
 }) {
 	const localTriggerRef = useRef<HTMLButtonElement>(null);
 	const mergedTriggerRef = useMergedRef(localTriggerRef, triggerRef);
-	const [dialog, setDialog] = useState<"about" | "login" | null>(null);
+	const [dialog, setDialog] = useState<"about" | "share" | "login" | null>(null);
 	const queryClient = useQueryClient();
 	const signOutMutation = useMutation({
 		...apiMutations.signOutCurrentUser(),
@@ -45,26 +46,31 @@ export function ApplicationMenu({
 					</ActionIcon>
 				</Menu.Target>
 				<Menu.Dropdown>
+					{currentUser && !currentUser.isAnonymous && (
+						<Menu.Label>{currentUser.name || "Account"}</Menu.Label>
+					)}
+					{currentUser && !currentUser.isAnonymous && characterId && (
+						<Menu.Item
+							mih={44}
+							component="a"
+							href={`/api/characters/${encodeURIComponent(characterId)}/foundry`}
+						>
+							Export Foundry
+						</Menu.Item>
+					)}
+					{characterId && (
+						<Menu.Item mih={44} onClick={() => setDialog("share")}>
+							Share
+						</Menu.Item>
+					)}
 					{currentUser && !currentUser.isAnonymous ? (
-						<>
-							<Menu.Label>{currentUser.name || "Account"}</Menu.Label>
-							{characterId && (
-								<Menu.Item
-									mih={44}
-									component="a"
-									href={`/api/characters/${encodeURIComponent(characterId)}/foundry`}
-								>
-									Export Foundry
-								</Menu.Item>
-							)}
-							<Menu.Item
-								mih={44}
-								disabled={signOutMutation.isPending}
-								onClick={() => signOutMutation.mutate()}
-							>
-								Sign out
-							</Menu.Item>
-						</>
+						<Menu.Item
+							mih={44}
+							disabled={signOutMutation.isPending}
+							onClick={() => signOutMutation.mutate()}
+						>
+							Sign out
+						</Menu.Item>
 					) : (
 						<Menu.Item mih={44} onClick={() => setDialog("login")}>
 							Sign in
@@ -83,17 +89,24 @@ export function ApplicationMenu({
 				classNames={{ body: "workspace-inputs" }}
 				closeButtonProps={{
 					size: 44,
-					"aria-label": dialog === "login" ? "Close sign in dialog" : "Close about dialog",
+					"aria-label":
+						dialog === "share"
+							? "Close share dialog"
+							: dialog === "login"
+								? "Close sign in dialog"
+								: "Close about dialog",
 				}}
 				opened={dialog !== null}
 				onClose={() => {
 					setDialog(null);
 					localTriggerRef.current?.focus({ preventScroll: true });
 				}}
-				title={dialog === "login" ? "Sign in" : "About"}
+				title={dialog === "share" ? "Share character" : dialog === "login" ? "Sign in" : "About"}
 				centered
 			>
-				{dialog === "login" ? (
+				{dialog === "share" && characterId ? (
+					<CharacterShareSettings key={characterId} characterId={characterId} />
+				) : dialog === "login" ? (
 					<MagicLinkLoginForm onSignedIn={() => setDialog(null)} />
 				) : (
 					<Stack>

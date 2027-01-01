@@ -24,6 +24,7 @@ it("owns character contracts exactly once", () => {
 		"updateCharacterName",
 		"updateCharacterExperience",
 		"exportFoundryActor",
+		"getSharedCharacter",
 	]);
 	for (const route of characterDetailRouteContracts) {
 		expect(apiRouteContracts.filter((item) => item.operationId === route.operationId)).toEqual([

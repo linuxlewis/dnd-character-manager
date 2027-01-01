@@ -8,13 +8,16 @@ import { CharacterDetailResponseSchema } from "../application/character-detail/t
 import type {
 	CharacterAttributesResponse,
 	CharacterAttributesUpdateRequest,
+	CharacterShare,
 	ListCharactersResponse,
 	UpdateCharacterExperienceRequest,
 	UpdateCharacterLevelRequest,
 	UpdateCharacterNameRequest,
+	UpdateCharacterShareRequest,
 } from "../domains/characters/types/index.js";
 import {
 	CharacterAttributesResponseSchema,
+	CharacterShareSchema,
 	ListCharactersResponseSchema,
 } from "../domains/characters/types/index.js";
 import type {
@@ -155,6 +158,33 @@ export function createCharactersApiClient(runtime: ApiClientRuntime) {
 				options,
 				body,
 				(body: unknown) => CharacterAttributesResponseSchema.parse(body),
+			);
+		},
+
+		getCharacterShare(
+			params: { characterId: string },
+			options: ApiRequestOptions = {},
+		): Promise<CharacterShare> {
+			return runtime.request<CharacterShare>(
+				"GET",
+				`/api/characters/${params.characterId}/share`,
+				options,
+				undefined,
+				(body: unknown) => CharacterShareSchema.parse(body),
+			);
+		},
+
+		updateCharacterShare(
+			params: { characterId: string },
+			body: UpdateCharacterShareRequest,
+			options: ApiRequestOptions = {},
+		): Promise<CharacterShare> {
+			return runtime.request<CharacterShare>(
+				"PUT",
+				`/api/characters/${params.characterId}/share`,
+				options,
+				body,
+				(body: unknown) => CharacterShareSchema.parse(body),
 			);
 		},
 

@@ -16,13 +16,18 @@ export {
 	CharacterNameSchema,
 	CharacterResponseSchema,
 	CharacterSchema,
+	type CharacterShare,
+	CharacterShareSchema,
 	CharacterSummarySchema,
 	CharacterUserIdSchema,
 	CreateCharacterSchema,
 	ListCharactersResponseSchema,
+	ShareTokenSchema,
 	UpdateCharacterExperienceRequestSchema,
 	UpdateCharacterLevelRequestSchema,
 	UpdateCharacterNameRequestSchema,
+	type UpdateCharacterShareRequest,
+	UpdateCharacterShareRequestSchema,
 } from "./character.js";
 export type {
 	AbilityKey,

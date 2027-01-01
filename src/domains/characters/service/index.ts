@@ -11,5 +11,7 @@ export type { CharacterService } from "./character-service.js";
 export {
 	createCharacterService,
 	initializeCharacterIdentity,
+	manageCharacterShare,
 	requireOwnedCharacter,
+	resolveCharacterShare,
 } from "./character-service.js";

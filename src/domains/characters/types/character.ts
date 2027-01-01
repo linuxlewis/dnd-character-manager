@@ -68,3 +68,17 @@ export const UpdateCharacterExperienceRequestSchema = z.object({
 export type UpdateCharacterExperienceRequest = z.infer<
 	typeof UpdateCharacterExperienceRequestSchema
 >;
+
+export const ShareTokenSchema = z.string().regex(/^[a-f0-9]{48}$/);
+export const CharacterShareSchema = z.object({
+	token: ShareTokenSchema.nullable(),
+	includeInventory: z.boolean(),
+});
+export type CharacterShare = z.infer<typeof CharacterShareSchema>;
+export const UpdateCharacterShareRequestSchema = z.discriminatedUnion("action", [
+	z.object({ action: z.literal("enable") }),
+	z.object({ action: z.literal("disable") }),
+	z.object({ action: z.literal("regenerate") }),
+	z.object({ action: z.literal("inventory"), includeInventory: z.boolean() }),
+]);
+export type UpdateCharacterShareRequest = z.infer<typeof UpdateCharacterShareRequestSchema>;

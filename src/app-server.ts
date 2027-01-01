@@ -40,7 +40,7 @@ export async function buildServer(options: BuildServerOptions = {}) {
 			{
 				requestId: request.id,
 				method: request.method,
-				url: request.url,
+				url: request.routeOptions.url ?? "unmatched",
 				statusCode: reply.statusCode,
 				durationMs: Math.round(performance.now() - started),
 			},
